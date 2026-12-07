@@ -4,7 +4,7 @@
  *
  * Free functions in `obsidian::utils`. No heap, no floating point, no `std::`.
  * Bit helpers take a `uint32_t` value and a bit index 0..31 and shift with
- * `(uint32_t)1 << bit` because `int` is 16 bits on AVR.
+ * `uint32_t{1} << bit` because `int` is 16 bits on AVR.
  */
 #ifndef UTILS_H
 #define UTILS_H

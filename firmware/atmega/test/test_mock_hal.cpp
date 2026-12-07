@@ -214,8 +214,12 @@ void log_init(uint32_t baud) {
 }
 
 void log_write(const uint8_t* data, size_t len) {
-    if (len > kBufferSize - g_log_len) {
-        len = kBufferSize - g_log_len;
+    if (g_log_len >= kBufferSize - 1) {
+        return; // No room for any data plus the NUL terminator.
+    }
+    size_t room = kBufferSize - 1 - g_log_len;
+    if (len > room) {
+        len = room;
     }
     memcpy(g_log + g_log_len, data, len);
     g_log_len += len;
