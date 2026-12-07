@@ -15,7 +15,7 @@
 
 ## 4. Motor safe state
 
-- [ ] 4.1 Create `firmware/atmega/include/motor.h` and `firmware/atmega/src/motor.cpp` per design D6, and `firmware/atmega/test/test_motor.cpp` with the `test_motor_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 24 tests.
+- [x] 4.1 Create `firmware/atmega/include/motor.h` and `firmware/atmega/src/motor.cpp` per design D6, and `firmware/atmega/test/test_motor.cpp` with the `test_motor_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 24 tests.
 
 ## 5. Stubs and boot sequence
 

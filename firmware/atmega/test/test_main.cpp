@@ -34,6 +34,13 @@ void test_hal_uart_tx_captured(void);
 void test_hal_uart_read_empty_returns_zero(void);
 void test_hal_log_separate_from_uart(void);
 
+// test_motor.cpp
+void test_motor_init_oe_high_first(void);
+void test_motor_init_oe_low_last(void);
+void test_motor_init_pwm_low(void);
+void test_motor_init_latches_zero(void);
+void test_motor_stop_pwm_low_and_latch(void);
+
 // ─── Unity hooks ───
 
 void setUp(void) {
@@ -65,5 +72,10 @@ int main(void) {
     RUN_TEST(test_hal_uart_tx_captured);
     RUN_TEST(test_hal_uart_read_empty_returns_zero);
     RUN_TEST(test_hal_log_separate_from_uart);
+    RUN_TEST(test_motor_init_oe_high_first);
+    RUN_TEST(test_motor_init_oe_low_last);
+    RUN_TEST(test_motor_init_pwm_low);
+    RUN_TEST(test_motor_init_latches_zero);
+    RUN_TEST(test_motor_stop_pwm_low_and_latch);
     return UNITY_END();
 }
