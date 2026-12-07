@@ -17,10 +17,12 @@ firmware/atmega/
 ├── .cppcheck-suppressions  # Lint suppressions for AVR/Arduino patterns
 ├── include/                # All headers
 │   ├── config.h            # CONFIG_* tunables and pin macros
+│   ├── app.h               # app_* boot sequence and loop pass
 │   ├── hal/hal.h           # obsidian::hal interface
 │   └── utils/utils.h       # obsidian::utils interface
 ├── src/
-│   ├── main.cpp            # Arduino setup() + loop()
+│   ├── main.cpp            # Arduino setup()/loop(): call app_init / app_loop_once
+│   ├── app.cpp             # app_* boot sequence and loop pass
 │   ├── config.cpp          # Only if config needs runtime definitions
 │   ├── hal/hal.cpp         # Real HAL on the Arduino core and registers
 │   └── utils/utils.cpp
@@ -45,10 +47,10 @@ firmware/atmega/
 - **Tunables and pins go in `include/config.h`** as `CONFIG_*` macros. Pin
   values must match the hardware pages. Protocol constants stay in
   `firmware/shared/protocol.h`.
-- **The entry point is Arduino `setup()` / `loop()`.** `setup()` puts the
-  motor outputs in a safe state before anything else (see
-  [Safe Initialization Order](../hardware/adafruit-motor-shield-v1.md#safe-initialization-order)).
-  `loop()` never blocks.
+- **The entry point is Arduino `setup()` / `loop()`.** `setup()` calls only
+  `app_init()`, which puts the motor outputs in a safe state before anything
+  else (see [Safe Initialization Order](../hardware/adafruit-motor-shield-v1.md#safe-initialization-order));
+  `loop()` calls only `app_loop_once()`.
 - **AVR rules** (no heap, floats, exceptions, RTTI or `std::`; strings in
   flash) are in [AGENTS.md](../../AGENTS.md#conventions).
 
