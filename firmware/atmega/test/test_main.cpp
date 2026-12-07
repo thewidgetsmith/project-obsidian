@@ -41,6 +41,10 @@ void test_motor_init_pwm_low(void);
 void test_motor_init_latches_zero(void);
 void test_motor_stop_pwm_low_and_latch(void);
 
+// test_stubs.cpp
+void test_stubs_telemetry_init(void);
+void test_stubs_uart_if_init(void);
+
 // ─── Unity hooks ───
 
 void setUp(void) {
@@ -77,5 +81,7 @@ int main(void) {
     RUN_TEST(test_motor_init_pwm_low);
     RUN_TEST(test_motor_init_latches_zero);
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
+    RUN_TEST(test_stubs_telemetry_init);
+    RUN_TEST(test_stubs_uart_if_init);
     return UNITY_END();
 }

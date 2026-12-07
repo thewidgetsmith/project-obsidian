@@ -19,7 +19,7 @@
 
 ## 5. Stubs and boot sequence
 
-- [ ] 5.1 Create `firmware/atmega/include/telemetry.h`, `firmware/atmega/src/telemetry.cpp`, `firmware/atmega/include/uart_if.h`, `firmware/atmega/src/uart_if.cpp` per design D7, and `firmware/atmega/test/test_stubs.cpp` with the `test_stubs_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 26 tests.
+- [x] 5.1 Create `firmware/atmega/include/telemetry.h`, `firmware/atmega/src/telemetry.cpp`, `firmware/atmega/include/uart_if.h`, `firmware/atmega/src/uart_if.cpp` per design D7, and `firmware/atmega/test/test_stubs.cpp` with the `test_stubs_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 26 tests.
 - [ ] 5.2 Create `firmware/atmega/include/app.h` and `firmware/atmega/src/app.cpp` per design D7, replace `firmware/atmega/src/main.cpp` with the D7 `setup()`/`loop()`, and add `firmware/atmega/test/test_app.cpp` with the `test_app_*` tests from design D8, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega --all-files` prints `VERIFY PASS` with 33 tests and the build line shows flash ≤ 28672 B and RAM ≤ 1536 B.
 - [ ] 5.3 Update `docs/reference/layout-atmega.md` per design D9; verify `tools/run-checks.sh atmega` passes.
 
