@@ -7,7 +7,7 @@
 ## 2. Utils
 
 - [x] 2.1 Create `firmware/atmega/include/utils/utils.h` and `firmware/atmega/src/utils/utils.cpp` per design D4 (`log_println_P` writes through `obsidian::hal::log_write`); verify `tools/build-firmware.sh atmega` passes.
-- [ ] 2.2 Create `firmware/atmega/include/hal/hal.h` (declarations only, design D2), `firmware/atmega/test/test_mock_hal.h` and `firmware/atmega/test/test_mock_hal.cpp` per design D3, `firmware/atmega/test/test_main.cpp` (Unity runner; `setUp()` calls `mock::reset()`), and `firmware/atmega/test/test_utils.cpp` with the `test_utils_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 10 tests.
+- [x] 2.2 Create `firmware/atmega/include/hal/hal.h` (declarations only, design D2), `firmware/atmega/test/test_mock_hal.h` and `firmware/atmega/test/test_mock_hal.cpp` per design D3, `firmware/atmega/test/test_main.cpp` (Unity runner; `setUp()` calls `mock::reset()`), and `firmware/atmega/test/test_utils.cpp` with the `test_utils_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 10 tests.
 
 ## 3. HAL
 
