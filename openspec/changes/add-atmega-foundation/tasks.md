@@ -2,7 +2,7 @@
 
 ## 1. Project skeleton
 
-- [ ] 1.1 Create `firmware/atmega/platformio.ini` and `firmware/atmega/.cppcheck-suppressions` exactly as in design D1, `firmware/atmega/include/config.h` per design D5, and a minimal `firmware/atmega/src/main.cpp` with empty `setup()`/`loop()`; verify `tools/build-firmware.sh atmega` passes.
+- [x] 1.1 Create `firmware/atmega/platformio.ini` and `firmware/atmega/.cppcheck-suppressions` exactly as in design D1, `firmware/atmega/include/config.h` per design D5, and a minimal `firmware/atmega/src/main.cpp` with empty `setup()`/`loop()`; verify `tools/build-firmware.sh atmega` passes.
 
 ## 2. Utils
 
