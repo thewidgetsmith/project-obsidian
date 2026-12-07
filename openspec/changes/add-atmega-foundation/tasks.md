@@ -11,7 +11,7 @@
 
 ## 3. HAL
 
-- [ ] 3.1 Create `firmware/atmega/src/hal/hal.cpp` (real Arduino implementation, design D2) and `firmware/atmega/test/test_hal.cpp` with the `test_hal_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 19 tests.
+- [x] 3.1 Create `firmware/atmega/src/hal/hal.cpp` (real Arduino implementation, design D2) and `firmware/atmega/test/test_hal.cpp` with the `test_hal_*` tests from design D8; verify `tools/run-checks.sh atmega` passes with 19 tests.
 
 ## 4. Motor safe state
 

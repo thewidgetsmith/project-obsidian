@@ -23,6 +23,17 @@ void test_utils_format_u32(void);
 void test_utils_log_print_p(void);
 void test_utils_log_println_p(void);
 
+// test_hal.cpp
+void test_hal_delay_advances_clock(void);
+void test_hal_gpio_write_read(void);
+void test_hal_gpio_history_order(void);
+void test_hal_adc_inject(void);
+void test_hal_adc_default_zero(void);
+void test_hal_uart_rx_inject_read(void);
+void test_hal_uart_tx_captured(void);
+void test_hal_uart_read_empty_returns_zero(void);
+void test_hal_log_separate_from_uart(void);
+
 // ─── Unity hooks ───
 
 void setUp(void) {
@@ -45,5 +56,14 @@ int main(void) {
     RUN_TEST(test_utils_format_u32);
     RUN_TEST(test_utils_log_print_p);
     RUN_TEST(test_utils_log_println_p);
+    RUN_TEST(test_hal_delay_advances_clock);
+    RUN_TEST(test_hal_gpio_write_read);
+    RUN_TEST(test_hal_gpio_history_order);
+    RUN_TEST(test_hal_adc_inject);
+    RUN_TEST(test_hal_adc_default_zero);
+    RUN_TEST(test_hal_uart_rx_inject_read);
+    RUN_TEST(test_hal_uart_tx_captured);
+    RUN_TEST(test_hal_uart_read_empty_returns_zero);
+    RUN_TEST(test_hal_log_separate_from_uart);
     return UNITY_END();
 }
