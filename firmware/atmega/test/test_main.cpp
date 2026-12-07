@@ -45,6 +45,15 @@ void test_motor_stop_pwm_low_and_latch(void);
 void test_stubs_telemetry_init(void);
 void test_stubs_uart_if_init(void);
 
+// test_app.cpp
+void test_app_init_returns_true(void);
+void test_app_init_motor_first(void);
+void test_app_init_logs_in_order(void);
+void test_app_init_opens_link_uart(void);
+void test_app_loop_once_does_not_wait(void);
+void test_app_log_summary_ok(void);
+void test_app_log_summary_failed(void);
+
 // ─── Unity hooks ───
 
 void setUp(void) {
@@ -83,5 +92,12 @@ int main(void) {
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
     RUN_TEST(test_stubs_telemetry_init);
     RUN_TEST(test_stubs_uart_if_init);
+    RUN_TEST(test_app_init_returns_true);
+    RUN_TEST(test_app_init_motor_first);
+    RUN_TEST(test_app_init_logs_in_order);
+    RUN_TEST(test_app_init_opens_link_uart);
+    RUN_TEST(test_app_loop_once_does_not_wait);
+    RUN_TEST(test_app_log_summary_ok);
+    RUN_TEST(test_app_log_summary_failed);
     return UNITY_END();
 }

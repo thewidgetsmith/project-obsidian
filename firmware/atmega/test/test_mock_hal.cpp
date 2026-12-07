@@ -219,6 +219,7 @@ void log_write(const uint8_t* data, size_t len) {
     }
     memcpy(g_log + g_log_len, data, len);
     g_log_len += len;
+    g_log[g_log_len] = '\0'; // NUL-terminate so tests can use string asserts.
 }
 
 } // namespace hal

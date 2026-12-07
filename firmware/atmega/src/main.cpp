@@ -1,5 +1,9 @@
-// Minimal skeleton; real body arrives in a later task.
+#include "app.h"
 #include <Arduino.h>
 
-void setup() {}
-void loop() {}
+void setup() {
+    app_init();
+}
+void loop() {
+    app_loop_once();
+}
