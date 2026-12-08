@@ -1,24 +1,64 @@
 /**
  * @file uart_if.h
- * @brief UART link interface stub for the XIAO ESP32-S3 firmware (design D6).
+ * @brief UART link transport: protocol framing over the link UART
+ *        (design D1).
  *
- * Placeholder until `add-xiao-link-manager` implements the real behaviour.
+ * Free functions in the global namespace, prefixed by module.
  */
-
 #ifndef UART_IF_H
 #define UART_IF_H
 
-// ─── Lifecycle ───
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "protocol.h"
+
+// ─── Types ───
+
+/** @brief One received frame: its command ID, payload length and payload. */
+struct uart_frame_t {
+    uint8_t cmd;                           ///< Command ID
+    uint8_t len;                           ///< Payload length, 0..PROTOCOL_MAX_PAYLOAD
+    uint8_t payload[PROTOCOL_MAX_PAYLOAD]; ///< Payload bytes
+};
+
+// ─── Public API ───
 
 /**
- * @brief Initialise the UART link at CONFIG_UART_BAUD.
+ * @brief Initialize the transport: open the link UART at CONFIG_UART_BAUD,
+ *        reset the frame parser and the error count.
  * @return true on success; false if the HAL rejected the setup.
  */
 bool uart_if_init();
 
 /**
- * @brief Service the UART link. Does nothing yet.
+ * @brief Receive one frame, non-blocking.
+ *
+ * Reads one byte at a time until a frame is ready or no byte is waiting, so
+ * bytes that follow a frame stay in the UART buffer for the next call. A
+ * partial frame older than PROTOCOL_INTERBYTE_TIMEOUT_MS is discarded and
+ * counted as an error.
+ *
+ * @param out Destination for the received frame; untouched when returning false.
+ * @return true when a frame was received.
  */
-void uart_if_poll();
+bool uart_if_receive(uart_frame_t* out);
+
+/**
+ * @brief Send one frame over the link UART.
+ * @param cmd     Command ID.
+ * @param payload Payload bytes (may be NULL when len is 0).
+ * @param len     Payload length, 0..PROTOCOL_MAX_PAYLOAD.
+ * @return false when the frame could not be built.
+ */
+bool uart_if_send(uint8_t cmd, const uint8_t* payload, uint8_t len);
+
+/**
+ * @brief Frames discarded since uart_if_init(): parse errors and inter-byte
+ *        timeouts. Saturates at 0xFFFF.
+ * @return The error count.
+ */
+uint16_t uart_if_error_count();
 
 #endif // UART_IF_H

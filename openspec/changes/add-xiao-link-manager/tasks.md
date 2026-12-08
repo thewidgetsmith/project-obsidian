@@ -2,7 +2,7 @@
 
 ## 1. Transport
 
-- [ ] 1.1 Replace the stub in `firmware/xiao/include/uart_if.h` and `firmware/xiao/src/uart_if.cpp` with the transport from design D1, drop the `uart_if_poll()` call from `app_loop_once()` in `firmware/xiao/src/app.cpp`, delete `test_stubs_uart_if_init` from `firmware/xiao/test/test_stubs.cpp`, and add `firmware/xiao/test/test_uart_if.cpp` with the task 1.1 tests from design D4, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 1.1 Replace the stub in `firmware/xiao/include/uart_if.h` and `firmware/xiao/src/uart_if.cpp` with the transport from design D1, drop the `uart_if_poll()` call from `app_loop_once()` in `firmware/xiao/src/app.cpp`, delete `test_stubs_uart_if_init` from `firmware/xiao/test/test_stubs.cpp`, and add `firmware/xiao/test/test_uart_if.cpp` with the task 1.1 tests from design D4, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 2. Link manager
 

@@ -110,5 +110,4 @@ bool app_init() {
 
 void app_loop_once() {
     wifi_mgr_poll();
-    uart_if_poll();
 }
