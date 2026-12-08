@@ -11,7 +11,7 @@
 
 ## 3. App wiring
 
-- [ ] 3.1 Wire `cmd_handler_init()` / `cmd_handler_poll()` into `firmware/atmega/src/app.cpp` per design D3 and update `test_app_init_logs_in_order` and `test_app_loop_once_does_not_wait` in `firmware/atmega/test/test_app.cpp`; verify `tools/run-checks.sh atmega --all-files` prints `VERIFY PASS` with flash ≤ 28672 B and RAM ≤ 1536 B.
+- [x] 3.1 Wire `cmd_handler_init()` / `cmd_handler_poll()` into `firmware/atmega/src/app.cpp` per design D3 and update `test_app_init_logs_in_order` and `test_app_loop_once_does_not_wait` in `firmware/atmega/test/test_app.cpp`; verify `tools/run-checks.sh atmega --all-files` prints `VERIFY PASS` with flash ≤ 28672 B and RAM ≤ 1536 B.
 
 ## HIL checks (user)
 
