@@ -35,6 +35,21 @@ void test_app_loop_once_does_not_wait();
 void test_app_format_summary_ok();
 void test_app_format_summary_failed();
 void test_app_format_summary_short_buffer();
+void test_protocol_crc8_check_value();
+void test_protocol_round_trip_len0();
+void test_protocol_round_trip_len8();
+void test_protocol_round_trip_len16();
+void test_protocol_build_rejects_len17();
+void test_protocol_build_rejects_short_buffer();
+void test_protocol_bad_crc_rejected();
+void test_protocol_bad_end_rejected();
+void test_protocol_len_over_max_resyncs();
+void test_protocol_timeout_discards_partial();
+void test_protocol_resync_after_garbage();
+void test_protocol_i16_little_endian();
+void test_protocol_drive_layout();
+void test_protocol_telemetry_layout();
+void test_protocol_compiles_as_c();
 
 int main() {
     UNITY_BEGIN();
@@ -66,5 +81,20 @@ int main() {
     RUN_TEST(test_app_format_summary_ok);
     RUN_TEST(test_app_format_summary_failed);
     RUN_TEST(test_app_format_summary_short_buffer);
+    RUN_TEST(test_protocol_crc8_check_value);
+    RUN_TEST(test_protocol_round_trip_len0);
+    RUN_TEST(test_protocol_round_trip_len8);
+    RUN_TEST(test_protocol_round_trip_len16);
+    RUN_TEST(test_protocol_build_rejects_len17);
+    RUN_TEST(test_protocol_build_rejects_short_buffer);
+    RUN_TEST(test_protocol_bad_crc_rejected);
+    RUN_TEST(test_protocol_bad_end_rejected);
+    RUN_TEST(test_protocol_len_over_max_resyncs);
+    RUN_TEST(test_protocol_timeout_discards_partial);
+    RUN_TEST(test_protocol_resync_after_garbage);
+    RUN_TEST(test_protocol_i16_little_endian);
+    RUN_TEST(test_protocol_drive_layout);
+    RUN_TEST(test_protocol_telemetry_layout);
+    RUN_TEST(test_protocol_compiles_as_c);
     return UNITY_END();
 }
