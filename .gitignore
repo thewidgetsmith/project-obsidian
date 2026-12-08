@@ -13,6 +13,8 @@ deps/
 build/
 sdkconfig
 sdkconfig.old
+sdkconfig.*
+!sdkconfig.defaults
 *~
 *.pyc
 
