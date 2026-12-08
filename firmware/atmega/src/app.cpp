@@ -59,7 +59,6 @@ bool app_init() {
 
 void app_loop_once() {
     telemetry_poll();
-    uart_if_poll();
 }
 
 void app_log_summary(uint8_t failures) {

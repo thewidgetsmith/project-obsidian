@@ -2,7 +2,7 @@
 
 ## 1. Transport
 
-- [ ] 1.1 Replace the stub in `firmware/atmega/include/uart_if.h` and `firmware/atmega/src/uart_if.cpp` with the transport from design D1, drop the `uart_if_poll()` call from `app_loop_once()` in `firmware/atmega/src/app.cpp`, delete `test_stubs_uart_if_init` from `firmware/atmega/test/test_stubs.cpp`, and add `firmware/atmega/test/test_uart_if.cpp` with the task 1.1 tests from design D4, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
+- [x] 1.1 Replace the stub in `firmware/atmega/include/uart_if.h` and `firmware/atmega/src/uart_if.cpp` with the transport from design D1, drop the `uart_if_poll()` call from `app_loop_once()` in `firmware/atmega/src/app.cpp`, delete `test_stubs_uart_if_init` from `firmware/atmega/test/test_stubs.cpp`, and add `firmware/atmega/test/test_uart_if.cpp` with the task 1.1 tests from design D4, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
 
 ## 2. Command handler
 

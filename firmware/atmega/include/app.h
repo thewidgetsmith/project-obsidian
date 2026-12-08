@@ -22,7 +22,7 @@
 bool app_init();
 
 /**
- * @brief One main-loop pass: telemetry_poll(); uart_if_poll(); never waits.
+ * @brief One main-loop pass: telemetry_poll(); never waits.
  */
 void app_loop_once();
 

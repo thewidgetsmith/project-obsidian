@@ -43,7 +43,12 @@ void test_motor_stop_pwm_low_and_latch(void);
 
 // test_stubs.cpp
 void test_stubs_telemetry_init(void);
-void test_stubs_uart_if_init(void);
+
+// test_uart_if.cpp
+void test_uart_if_receive_frame(void);
+void test_uart_if_two_frames_one_read(void);
+void test_uart_if_interbyte_timeout(void);
+void test_uart_if_send_builds_frame(void);
 
 // test_protocol.cpp
 void test_protocol_crc8_check_value(void);
@@ -108,7 +113,10 @@ int main(void) {
     RUN_TEST(test_motor_init_latches_zero);
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
     RUN_TEST(test_stubs_telemetry_init);
-    RUN_TEST(test_stubs_uart_if_init);
+    RUN_TEST(test_uart_if_receive_frame);
+    RUN_TEST(test_uart_if_two_frames_one_read);
+    RUN_TEST(test_uart_if_interbyte_timeout);
+    RUN_TEST(test_uart_if_send_builds_frame);
     RUN_TEST(test_protocol_crc8_check_value);
     RUN_TEST(test_protocol_round_trip_len0);
     RUN_TEST(test_protocol_round_trip_len8);
