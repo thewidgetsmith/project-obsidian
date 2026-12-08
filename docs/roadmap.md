@@ -24,7 +24,7 @@ end-to-end communication from smartphone to XIAO to ATmega328P and back.
 
 | # | Feature | Target | Dependencies | Status |
 | - | ---- | ------ |
-| 001 | Firmware Foundation XIAO | ESP32-S3 | - | planned |
+| 001 | Firmware Foundation XIAO | ESP32-S3 | - | in progress |
 | 002 | Firmware Foundation ATmega328P | ATmega328P | - | planned |
 | 003 | Communication Protocol | Both MCUs | 001, 002 | planned |
 | 004 | XIAO WiFi Web Server | ESP32-S3 | | |
