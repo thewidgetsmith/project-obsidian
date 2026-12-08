@@ -13,7 +13,7 @@
 
 ## 3. Utils
 
-- [ ] 3.1 Create `firmware/xiao/include/utils/utils.h` and `firmware/xiao/src/utils/utils.cpp` per design D4, and `firmware/xiao/test/test_utils.cpp` with the `test_utils_*` tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes with 20 tests.
+- [x] 3.1 Create `firmware/xiao/include/utils/utils.h` and `firmware/xiao/src/utils/utils.cpp` per design D4, and `firmware/xiao/test/test_utils.cpp` with the `test_utils_*` tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes with 20 tests.
 
 ## 4. Modules and boot
 

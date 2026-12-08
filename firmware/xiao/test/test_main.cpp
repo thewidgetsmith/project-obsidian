@@ -16,6 +16,17 @@ void test_hal_uart_read_empty_returns_zero();
 void test_hal_uart_init_records_baud();
 void test_hal_uart_write_full_returns_accepted();
 void test_hal_reset_clears_state();
+void test_utils_log_print_no_newline();
+void test_utils_log_println_appends_newline();
+void test_utils_bit_set();
+void test_utils_bit_clear();
+void test_utils_bit_toggle();
+void test_utils_bit_test();
+void test_utils_bit_out_of_range();
+void test_utils_clamp_i32();
+void test_utils_format_hex();
+void test_utils_format_u32();
+void test_utils_format_u32_short_buffer();
 
 int main() {
     UNITY_BEGIN();
@@ -28,5 +39,16 @@ int main() {
     RUN_TEST(test_hal_uart_init_records_baud);
     RUN_TEST(test_hal_uart_write_full_returns_accepted);
     RUN_TEST(test_hal_reset_clears_state);
+    RUN_TEST(test_utils_log_print_no_newline);
+    RUN_TEST(test_utils_log_println_appends_newline);
+    RUN_TEST(test_utils_bit_set);
+    RUN_TEST(test_utils_bit_clear);
+    RUN_TEST(test_utils_bit_toggle);
+    RUN_TEST(test_utils_bit_test);
+    RUN_TEST(test_utils_bit_out_of_range);
+    RUN_TEST(test_utils_clamp_i32);
+    RUN_TEST(test_utils_format_hex);
+    RUN_TEST(test_utils_format_u32);
+    RUN_TEST(test_utils_format_u32_short_buffer);
     return UNITY_END();
 }
