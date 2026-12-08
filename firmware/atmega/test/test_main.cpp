@@ -50,6 +50,18 @@ void test_uart_if_two_frames_one_read(void);
 void test_uart_if_interbyte_timeout(void);
 void test_uart_if_send_builds_frame(void);
 
+// test_cmd_handler.cpp
+void test_cmd_handler_starts_timed_out(void);
+void test_cmd_handler_drive_stored_and_acked(void);
+void test_cmd_handler_drive_range_error_keeps_previous(void);
+void test_cmd_handler_wrong_len_range_error(void);
+void test_cmd_handler_unknown_command(void);
+void test_cmd_handler_reserved_id_unknown(void);
+void test_cmd_handler_stop_zeroes(void);
+void test_cmd_handler_hello_ack_ok(void);
+void test_cmd_handler_hello_ack_mismatch(void);
+void test_cmd_handler_gimbal_angle(void);
+
 // test_protocol.cpp
 void test_protocol_crc8_check_value(void);
 void test_protocol_round_trip_len0(void);
@@ -117,6 +129,16 @@ int main(void) {
     RUN_TEST(test_uart_if_two_frames_one_read);
     RUN_TEST(test_uart_if_interbyte_timeout);
     RUN_TEST(test_uart_if_send_builds_frame);
+    RUN_TEST(test_cmd_handler_starts_timed_out);
+    RUN_TEST(test_cmd_handler_drive_stored_and_acked);
+    RUN_TEST(test_cmd_handler_drive_range_error_keeps_previous);
+    RUN_TEST(test_cmd_handler_wrong_len_range_error);
+    RUN_TEST(test_cmd_handler_unknown_command);
+    RUN_TEST(test_cmd_handler_reserved_id_unknown);
+    RUN_TEST(test_cmd_handler_stop_zeroes);
+    RUN_TEST(test_cmd_handler_hello_ack_ok);
+    RUN_TEST(test_cmd_handler_hello_ack_mismatch);
+    RUN_TEST(test_cmd_handler_gimbal_angle);
     RUN_TEST(test_protocol_crc8_check_value);
     RUN_TEST(test_protocol_round_trip_len0);
     RUN_TEST(test_protocol_round_trip_len8);

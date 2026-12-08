@@ -34,4 +34,8 @@
 #define CONFIG_ADC_VOLTAGE_CHANNEL 0 ///< ADC channel for battery voltage
 #define CONFIG_ADC_CURRENT_CHANNEL 1 ///< ADC channel for current sense
 
+// ─── Command handler ───
+#define CONFIG_MOTION_TIMEOUT_MS 100   ///< Drive command timeout in milliseconds
+#define CONFIG_CMD_LOG_INTERVAL_MS 100 ///< Minimum interval between command log lines
+
 #endif // CONFIG_H
