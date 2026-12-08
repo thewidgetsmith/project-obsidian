@@ -14,6 +14,7 @@
 #include "hal/hal.h"
 #include "motor.h"
 #include "uart_if.h"
+#include "utils/utils.h"
 
 using namespace obsidian;
 
@@ -27,6 +28,55 @@ static uint32_t g_last_log_ms = 0;              ///< Time of the last command li
 
 // ─── Helpers ───
 
+static void log_byte(uint8_t b) {
+    hal::log_write(&b, 1);
+}
+
+/**
+ * @brief Write one byte to the debug log port as two upper-case hex digits.
+ * @param value Byte to format.
+ */
+static void log_hex2(uint8_t value) {
+    static const char kDigits[] = "0123456789ABCDEF";
+    log_byte((uint8_t)kDigits[(value >> 4) & 0x0FU]);
+    log_byte((uint8_t)kDigits[value & 0x0FU]);
+}
+
+/**
+ * @brief Log a received command line: `cmd XX\r\n`.
+ * @param cmd Command ID of the frame.
+ */
+static void log_cmd(uint8_t cmd) {
+    static const uint8_t head[] = {'c', 'm', 'd', ' '};
+    static const uint8_t tail[] = {'\r', '\n'};
+    hal::log_write(head, sizeof(head));
+    log_hex2(cmd);
+    hal::log_write(tail, sizeof(tail));
+}
+
+/**
+ * @brief Log a sent ACK line: `ack XX YY\r\n`.
+ * @param cmd    Command ID the ACK answers.
+ * @param status Status byte of the ACK.
+ */
+static void log_ack(uint8_t cmd, uint8_t status) {
+    static const uint8_t head[] = {'a', 'c', 'k', ' '};
+    static const uint8_t mid[] = {' '};
+    static const uint8_t tail[] = {'\r', '\n'};
+    hal::log_write(head, sizeof(head));
+    log_hex2(cmd);
+    hal::log_write(mid, sizeof(mid));
+    log_hex2(status);
+    hal::log_write(tail, sizeof(tail));
+}
+
+/**
+ * @brief Log the motion-timeout transition: `motion timeout\r\n`.
+ */
+static void log_motion_timeout() {
+    utils::log_println_P(PSTR("motion timeout"));
+}
+
 static bool drive_in_range(const protocol_drive_t* d) {
     return d->thrust >= PROTOCOL_DRIVE_MIN && d->thrust <= PROTOCOL_DRIVE_MAX &&
            d->strafe >= PROTOCOL_DRIVE_MIN && d->strafe <= PROTOCOL_DRIVE_MAX &&
@@ -37,6 +87,7 @@ static bool drive_in_range(const protocol_drive_t* d) {
 static void send_ack(uint8_t cmd, uint8_t status) {
     const uint8_t payload[PROTOCOL_LEN_ACK] = {cmd, status};
     uart_if_send(PROTOCOL_CMD_ACK, payload, sizeof(payload));
+    log_ack(cmd, status);
 }
 
 // ─── Public API ───
@@ -53,6 +104,14 @@ bool cmd_handler_init() {
 void cmd_handler_poll() {
     uart_frame_t frame;
     while (uart_if_receive(&frame)) {
+        // Rate-limited command line, before the frame is dispatched.
+        const uint32_t now = hal::now_ms();
+        if (!g_cmd_logged || now - g_last_log_ms >= CONFIG_CMD_LOG_INTERVAL_MS) {
+            log_cmd(frame.cmd);
+            g_cmd_logged = true;
+            g_last_log_ms = now;
+        }
+
         switch (frame.cmd) {
             case PROTOCOL_CMD_HELLO:
                 if (frame.len == PROTOCOL_LEN_HELLO) {
@@ -99,6 +158,15 @@ void cmd_handler_poll() {
                 send_ack(frame.cmd, PROTOCOL_STATUS_UNKNOWN_COMMAND);
                 break;
         }
+    }
+
+    // Motion-timeout failsafe, once per transition into the timed-out state.
+    const uint32_t now = hal::now_ms();
+    if (!g_timed_out && now - g_last_cmd_ms >= CONFIG_MOTION_TIMEOUT_MS) {
+        memset(&g_drive, 0, sizeof(g_drive));
+        motor_stop();
+        g_timed_out = true;
+        log_motion_timeout();
     }
 }
 

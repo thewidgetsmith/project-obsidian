@@ -7,7 +7,7 @@
 ## 2. Command handler
 
 - [x] 2.1 Add the design D2 constants to `firmware/atmega/include/config.h`, create `firmware/atmega/include/cmd_handler.h` and `firmware/atmega/src/cmd_handler.cpp` with init, dispatch and replies per design D2 (no timeout check, no logging yet), append `+<cmd_handler.cpp>` to `build_src_filter` in `firmware/atmega/platformio.ini`, and add `firmware/atmega/test/test_cmd_handler.cpp` with the task 2.1 tests from design D4, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
-- [ ] 2.2 Add the motion timeout and the logging from design D2 to `firmware/atmega/src/cmd_handler.cpp`, and add the task 2.2 tests from design D4 to `firmware/atmega/test/test_cmd_handler.cpp`, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
+- [x] 2.2 Add the motion timeout and the logging from design D2 to `firmware/atmega/src/cmd_handler.cpp`, and add the task 2.2 tests from design D4 to `firmware/atmega/test/test_cmd_handler.cpp`, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
 
 ## 3. App wiring
 

@@ -61,6 +61,9 @@ void test_cmd_handler_stop_zeroes(void);
 void test_cmd_handler_hello_ack_ok(void);
 void test_cmd_handler_hello_ack_mismatch(void);
 void test_cmd_handler_gimbal_angle(void);
+void test_cmd_handler_no_timeout_at_99ms(void);
+void test_cmd_handler_timeout_at_100ms(void);
+void test_cmd_handler_log_rate_limited(void);
 
 // test_protocol.cpp
 void test_protocol_crc8_check_value(void);
@@ -139,6 +142,9 @@ int main(void) {
     RUN_TEST(test_cmd_handler_hello_ack_ok);
     RUN_TEST(test_cmd_handler_hello_ack_mismatch);
     RUN_TEST(test_cmd_handler_gimbal_angle);
+    RUN_TEST(test_cmd_handler_no_timeout_at_99ms);
+    RUN_TEST(test_cmd_handler_timeout_at_100ms);
+    RUN_TEST(test_cmd_handler_log_rate_limited);
     RUN_TEST(test_protocol_crc8_check_value);
     RUN_TEST(test_protocol_round_trip_len0);
     RUN_TEST(test_protocol_round_trip_len8);

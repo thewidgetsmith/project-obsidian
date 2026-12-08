@@ -204,3 +204,105 @@ void test_cmd_handler_gimbal_angle(void) {
     TEST_ASSERT_EQUAL_UINT8(90, cmd_handler_gimbal_angle(0));
     TEST_ASSERT_EQUAL_UINT8(180, cmd_handler_gimbal_angle(1000));
 }
+
+// ─── Task 2.2: motion timeout and logging ───
+
+void test_cmd_handler_no_timeout_at_99ms(void) {
+    cmd_handler_init();
+    hal::mock::set_now_ms(0);
+    hal::mock::uart_tx_clear();
+
+    const protocol_drive_t in = {500, 0, 0, 0};
+    uint8_t payload[PROTOCOL_LEN_DRIVE];
+    protocol_encode_drive(&in, payload);
+    inject_frame(PROTOCOL_CMD_DRIVE, payload, sizeof(payload));
+
+    hal::mock::set_now_ms(99);
+    cmd_handler_poll();
+    expect_ack(PROTOCOL_CMD_DRIVE, PROTOCOL_STATUS_OK);
+
+    TEST_ASSERT_FALSE(cmd_handler_is_timed_out());
+    protocol_drive_t out;
+    cmd_handler_get_drive(&out);
+    TEST_ASSERT_EQUAL_INT16(500, out.thrust);
+}
+
+void test_cmd_handler_timeout_at_100ms(void) {
+    cmd_handler_init();
+    hal::mock::set_now_ms(0);
+    hal::mock::uart_tx_clear();
+
+    const protocol_drive_t in = {500, 0, 0, 0};
+    uint8_t payload[PROTOCOL_LEN_DRIVE];
+    protocol_encode_drive(&in, payload);
+    inject_frame(PROTOCOL_CMD_DRIVE, payload, sizeof(payload));
+    cmd_handler_poll();
+    hal::mock::uart_tx_clear();
+    hal::mock::log_clear();
+
+    // One millisecond later the command has timed out.
+    hal::mock::set_now_ms(100);
+    cmd_handler_poll();
+
+    TEST_ASSERT_TRUE(cmd_handler_is_timed_out());
+    protocol_drive_t out;
+    cmd_handler_get_drive(&out);
+    TEST_ASSERT_EQUAL_INT16(0, out.thrust);
+    TEST_ASSERT_EQUAL_INT16(0, out.strafe);
+    TEST_ASSERT_EQUAL_INT16(0, out.yaw);
+    TEST_ASSERT_EQUAL_INT16(0, out.gimbal);
+    TEST_ASSERT_EQUAL_STRING("motion timeout\r\n", (const char*)hal::mock::log_data());
+
+    // The line is written once, on the transition only.
+    hal::mock::set_now_ms(101);
+    cmd_handler_poll();
+    TEST_ASSERT_EQUAL_STRING("motion timeout\r\n", (const char*)hal::mock::log_data());
+    TEST_ASSERT_EQUAL_UINT(16, hal::mock::log_len());
+}
+
+void test_cmd_handler_log_rate_limited(void) {
+    cmd_handler_init();
+    hal::mock::set_now_ms(0);
+    hal::mock::uart_tx_clear();
+
+    const protocol_drive_t in = {500, 0, 0, 0};
+    uint8_t payload[PROTOCOL_LEN_DRIVE];
+    protocol_encode_drive(&in, payload);
+
+    // Five frames in the first window.
+    uint8_t batch[5 * PROTOCOL_MAX_FRAME];
+    size_t wire = 0;
+    for (int i = 0; i < 5; i++) {
+        const size_t n = protocol_build_frame(PROTOCOL_CMD_DRIVE, payload, sizeof(payload),
+                                              batch + wire, sizeof(batch) - wire);
+        TEST_ASSERT_NOT_EQUAL(0U, n);
+        wire += n;
+    }
+    hal::mock::uart_inject_rx(batch, wire);
+    cmd_handler_poll();
+
+    // Five more in the same 100 ms window.
+    hal::mock::set_now_ms(50);
+    wire = 0;
+    for (int i = 0; i < 5; i++) {
+        const size_t n = protocol_build_frame(PROTOCOL_CMD_DRIVE, payload, sizeof(payload),
+                                              batch + wire, sizeof(batch) - wire);
+        TEST_ASSERT_NOT_EQUAL(0U, n);
+        wire += n;
+    }
+    hal::mock::uart_inject_rx(batch, wire);
+    cmd_handler_poll();
+
+    // One `cmd 01` line plus ten `ack 01 00` lines.
+    TEST_ASSERT_EQUAL_UINT(118, hal::mock::log_len());
+    TEST_ASSERT_EQUAL_UINT(70, hal::mock::uart_tx_len());
+
+    // Every ACK frame on the link UART is `ACK {0x01, 0x00}`.
+    uint8_t expected[PROTOCOL_MAX_FRAME];
+    const uint8_t ack_payload[PROTOCOL_LEN_ACK] = {PROTOCOL_CMD_DRIVE, PROTOCOL_STATUS_OK};
+    const size_t ack_wire = protocol_build_frame(PROTOCOL_CMD_ACK, ack_payload, sizeof(ack_payload),
+                                                 expected, sizeof(expected));
+    for (size_t i = 0; i < 10; i++) {
+        TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, hal::mock::uart_tx_data() + i * ack_wire, ack_wire);
+    }
+}
