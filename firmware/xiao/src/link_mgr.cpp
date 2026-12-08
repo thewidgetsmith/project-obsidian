@@ -91,8 +91,30 @@ bool link_mgr_init() {
 void link_mgr_poll() {
     const uint32_t now = hal::now_ms();
 
-    // Step 2: link status from uplink activity (step 1, the RX drain, is not
-    // implemented yet, so rx_seen stays false and the link stays down).
+    // Step 1: drain received frames; uplink frames are activity.
+    uart_frame_t frame = {};
+    while (uart_if_receive(&frame)) {
+        if (frame.cmd < PROTOCOL_UPLINK_FIRST) {
+            continue; // Downlink IDs are ignored.
+        }
+        if (frame.cmd == PROTOCOL_CMD_HELLO_ACK && frame.len == PROTOCOL_LEN_HELLO_ACK) {
+            if (frame.payload[1] == PROTOCOL_STATUS_VERSION_MISMATCH) {
+                g_mismatch = true; // Not activity.
+                continue;
+            }
+            if (frame.payload[1] == PROTOCOL_STATUS_OK) {
+                g_mismatch = false;
+            }
+        }
+        g_rx_seen = true;
+        g_last_rx_ms = now;
+        if (frame.cmd == PROTOCOL_CMD_TELEMETRY && frame.len == PROTOCOL_LEN_TELEMETRY) {
+            protocol_decode_telemetry(frame.payload, &g_battery);
+            g_have_battery = true;
+        }
+    }
+
+    // Step 2: link status from uplink activity.
     g_up = !g_mismatch && g_rx_seen && ((now - g_last_rx_ms) < CONFIG_LINK_WATCHDOG_MS);
     link_status_t new_status = LINK_DOWN;
     if (g_mismatch) {

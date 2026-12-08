@@ -8,6 +8,7 @@
  * call `take_tx_frames` after every poll so the 256-byte TX buffer never
  * fills.
  */
+#include <stdio.h>
 #include <string.h>
 
 #include "hal/hal.h"
@@ -156,4 +157,126 @@ void test_link_mgr_poll_does_not_block() {
     // No RX bytes are waiting: poll must return without blocking.
     link_mgr_poll();
     TEST_ASSERT_EQUAL_UINT32(0, hal::now_ms());
+}
+
+// ─── Task 2.2 tests ───
+
+/**
+ * @brief Build a TELEMETRY frame with the given values and inject it.
+ * @param voltage_mv Battery voltage in millivolts.
+ * @param current_ma Battery current in milliamps.
+ * @param flags      Status flags.
+ */
+static void inject_telemetry(uint16_t voltage_mv, int16_t current_ma, uint8_t flags) {
+    protocol_telemetry_t t = {voltage_mv, current_ma, flags};
+    uint8_t payload[PROTOCOL_LEN_TELEMETRY];
+    protocol_encode_telemetry(&t, payload);
+    uint8_t frame[PROTOCOL_MAX_FRAME];
+    const size_t wire = protocol_build_frame(PROTOCOL_CMD_TELEMETRY, payload,
+                                             PROTOCOL_LEN_TELEMETRY, frame, sizeof(frame));
+    hal::mock::uart_inject_rx(frame, wire);
+}
+
+void test_link_mgr_up_on_uplink_frame() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x00);
+    link_mgr_poll();
+
+    TEST_ASSERT_TRUE(link_mgr_is_up());
+    // The log must contain "link up\n".
+    const char* log = (const char*)hal::mock::log_data();
+    TEST_ASSERT_NOT_NULL(strstr(log, "link up\n"));
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_down_after_watchdog() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x00);
+    link_mgr_poll();
+    TEST_ASSERT_TRUE(link_mgr_is_up());
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    // t = 499: still within the 500 ms watchdog.
+    hal::mock::set_now_ms(499);
+    link_mgr_poll();
+    TEST_ASSERT_TRUE(link_mgr_is_up());
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    // t = 500: watchdog expired.
+    hal::mock::set_now_ms(500);
+    link_mgr_poll();
+    TEST_ASSERT_FALSE(link_mgr_is_up());
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_battery_stored() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x01);
+    link_mgr_poll();
+
+    link_battery_t battery;
+    TEST_ASSERT_TRUE(link_mgr_get_battery(&battery));
+    TEST_ASSERT_EQUAL_UINT16(11800, battery.voltage_mv);
+    TEST_ASSERT_EQUAL_INT16(1500, battery.current_ma);
+    TEST_ASSERT_EQUAL_UINT8(0x01, battery.flags);
+    TEST_ASSERT_FALSE(battery.stale);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_battery_stale_when_down() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x01);
+    link_mgr_poll();
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    // Watchdog expires at t = 500.
+    hal::mock::set_now_ms(500);
+    link_mgr_poll();
+
+    link_battery_t battery;
+    TEST_ASSERT_TRUE(link_mgr_get_battery(&battery));
+    TEST_ASSERT_EQUAL_UINT16(11800, battery.voltage_mv);
+    TEST_ASSERT_EQUAL_INT16(1500, battery.current_ma);
+    TEST_ASSERT_EQUAL_UINT8(0x01, battery.flags);
+    TEST_ASSERT_TRUE(battery.stale);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_version_mismatch_keeps_down() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    // Inject HELLO_ACK {0x02, 0x04} — status VERSION_MISMATCH.
+    static const uint8_t hello_ack_payload[PROTOCOL_LEN_HELLO_ACK] = {0x02, 0x04};
+    uint8_t frame[PROTOCOL_MAX_FRAME];
+    const size_t wire = protocol_build_frame(PROTOCOL_CMD_HELLO_ACK, hello_ack_payload,
+                                             PROTOCOL_LEN_HELLO_ACK, frame, sizeof(frame));
+    hal::mock::uart_inject_rx(frame, wire);
+    link_mgr_poll();
+    TEST_ASSERT_FALSE(link_mgr_is_up());
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    // Even a valid TELEMETRY frame cannot bring the link up while mismatched.
+    inject_telemetry(11800, 1500, 0x00);
+    hal::mock::set_now_ms(10);
+    link_mgr_poll();
+    TEST_ASSERT_FALSE(link_mgr_is_up());
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
 }
