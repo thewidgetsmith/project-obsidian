@@ -9,7 +9,7 @@
 ## 2. HAL and mock
 
 - [x] 2.1 Create `firmware/xiao/include/hal/hal.h` and `firmware/xiao/src/hal/hal.cpp` per design D2 (ESP-IDF code inside `#ifdef ESP_PLATFORM`, design D8); verify `tools/build-firmware.sh xiao` passes.
-- [ ] 2.2 Create `firmware/xiao/test/test_mock_hal.h` and `firmware/xiao/test/test_mock_hal.cpp` per design D3, `firmware/xiao/test/test_main.cpp` (Unity runner; `setUp()` calls `obsidian::hal::mock::reset()`, empty `tearDown()`), and `firmware/xiao/test/test_hal.cpp` with the `test_hal_*` tests from design D7; verify `tools/run-checks.sh xiao` passes with 9 tests.
+- [x] 2.2 Create `firmware/xiao/test/test_mock_hal.h` and `firmware/xiao/test/test_mock_hal.cpp` per design D3, `firmware/xiao/test/test_main.cpp` (Unity runner; `setUp()` calls `obsidian::hal::mock::reset()`, empty `tearDown()`), and `firmware/xiao/test/test_hal.cpp` with the `test_hal_*` tests from design D7; verify `tools/run-checks.sh xiao` passes with 9 tests.
 
 ## 3. Utils
 
