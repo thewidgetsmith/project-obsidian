@@ -13,7 +13,7 @@
 
 ## 3. App wiring
 
-- [ ] 3.1 Wire `link_mgr_init()` / `link_mgr_poll()` into `firmware/xiao/src/app.cpp` per design D3 and update `test_app_init_logs_in_order` and `test_app_loop_once_does_not_wait` in `firmware/xiao/test/test_app.cpp`; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
+- [x] 3.1 Wire `link_mgr_init()` / `link_mgr_poll()` into `firmware/xiao/src/app.cpp` per design D3 and update `test_app_init_logs_in_order` and `test_app_loop_once_does_not_wait` in `firmware/xiao/test/test_app.cpp`; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
 
 ## HIL checks (user)
 

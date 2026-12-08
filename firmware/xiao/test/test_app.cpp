@@ -9,6 +9,7 @@
 
 #include "app.h"
 #include "hal/hal.h"
+#include "link_mgr.h"
 #include "test_mock_hal.h"
 
 // ─── app_init ───
@@ -21,7 +22,7 @@ void test_app_init_logs_in_order() {
     app_init();
     static const char expected[] = "XIAO firmware starting\n"
                                    "wifi_mgr: OK\n"
-                                   "uart_if: OK\n"
+                                   "link_mgr: OK\n"
                                    "XIAO firmware initialized \xE2\x80\x94 all subsystems ready\n";
     TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, obsidian::hal::mock::log_data(), strlen(expected));
     TEST_ASSERT_EQUAL_UINT(static_cast<int>(strlen(expected)),
@@ -31,6 +32,7 @@ void test_app_init_logs_in_order() {
 // ─── app_loop_once ───
 
 void test_app_loop_once_does_not_wait() {
+    link_mgr_init();
     obsidian::hal::mock::set_now_ms(500);
     app_loop_once();
     TEST_ASSERT_EQUAL_UINT32(500, obsidian::hal::now_ms());
