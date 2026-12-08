@@ -201,7 +201,8 @@ Work is spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpec):
    `openspec/changes/<change>/`: proposal, delta specs, design and tasks.
 2. You approve it.
 3. In the change's Orca worktree, the OpenCode orchestrator runs each task
-   through planner, developer, `tools/run-checks.sh` and reviewer, commits it,
+   through developer, `tools/run-checks.sh` and reviewer (planner only when a
+   task needs one), commits it,
    then audits the whole change and opens a PR.
 4. The architect reviews the PR, you merge it and run the hardware-in-the-loop checks.
 5. The architect archives the change, and its specs merge into `openspec/specs/`.

@@ -5,23 +5,30 @@ becomes one or more OpenSpec changes (`openspec/changes/`) when its turn
 comes; the planner proposes them, and a feature may only depend on
 lower-numbered ones. Numbers are kept from the original spec plan.
 
-| # | Feature | OpenSpec change | Status |
-| - | ------- | --------------- | ------ |
-| 001 | Firmware Foundation XIAO | `add-xiao-foundation` | proposed |
-| 002 | Firmware Foundation ATmega328P | `add-atmega-foundation` | proposed |
-| 003 | Communication Protocol | `add-uart-protocol`, `add-atmega-command-handler`, `add-xiao-link-manager`, `add-battery-telemetry` | proposed |
+## Current Changes
+
+| Change | Depends on | Was |
+| --- | --- | --- |
+| `add-xiao-foundation` | — | spec 001 |
+| `add-atmega-foundation` | — | spec 002 |
+| `add-uart-protocol` | both foundations | spec 003, part 1 |
+| `add-atmega-command-handler` | `add-uart-protocol` | spec 003, part 2 |
+| `add-xiao-link-manager` | `add-atmega-command-handler` | spec 003, part 3 |
+| `add-battery-telemetry` | `add-xiao-link-manager` | spec 003, part 4 |
+
+`openspec list` shows progress; `openspec view` gives a dashboard.
 
 ### Foundation - 001 to 005
 Set up both firmware projects, define the UART protocol, and achieve basic
 end-to-end communication from smartphone to XIAO to ATmega328P and back.
 
-| # | Feature | Target |
+| # | Feature | Target | Dependencies | Status |
 | - | ---- | ------ |
-| 001 | Firmware Foundation XIAO | ESP32-S3 |
-| 002 | Firmware Foundation ATmega328P | ATmega328P |
-| 003 | Communication Protocol | Both MCUs |
-| 004 | XIAO WiFi Web Server | ESP32-S3 |
-| 005 | Basic Web Interface | ESP32-S3 (UI) |
+| 001 | Firmware Foundation XIAO | ESP32-S3 | - | planned |
+| 002 | Firmware Foundation ATmega328P | ATmega328P | - | planned |
+| 003 | Communication Protocol | Both MCUs | 001, 002 | planned |
+| 004 | XIAO WiFi Web Server | ESP32-S3 | | |
+| 005 | Basic Web Interface | ESP32-S3 (UI) | | |
 
 ### Rover Control UI - 006 to 009
 Build the smartphone UI: live video feed background with overlaid virtual joysticks

@@ -9,9 +9,13 @@ permissions:
   - { action: webfetch, resource: "*", effect: deny }
   - { action: websearch, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: allow }
-  - { action: shell, resource: "git add*", effect: allow }
-  - { action: shell, resource: "git commit -m*", effect: allow }
-  - { action: shell, resource: "git push -u origin HEAD", effect: allow }
+  - { action: shell, resource: "git add *", effect: allow }
+  - { action: shell, resource: "git commit *", effect: allow }
+  - { action: shell, resource: "git push -u origin HEAD*", effect: allow }
+  - { action: shell, resource: "git push*main*", effect: deny }
+  - { action: shell, resource: "git push*--force*", effect: deny }
+  - { action: shell, resource: "git push* -f*", effect: deny }
+  - { action: shell, resource: "git push*+*", effect: deny }
   - { action: shell, resource: "git rev-parse*", effect: allow }
   - { action: shell, resource: "tools/open-pull-request.sh*", effect: allow }
   - { action: shell, resource: "orca worktree set*", effect: allow }
@@ -37,6 +41,12 @@ Give each helper a self-contained prompt: the goal, the task text, the relevant 
 `design.md` section names, file paths, and the diff range. Pass paths and ranges, not file contents.
 Helpers start with empty context and end after replying, so tell them everything they need and
 nothing they don't.
+
+Helpers have a step budget (one step = one model turn, however many tools it calls). A helper that
+uses it all ends with no text: the session shows "completed without a text response". That is a
+`no reply`, not a failure of the work: check what it left behind (`git status --short`, the check)
+before deciding what to do. Keep helpers inside their budget by naming the exact files and
+`design.md` sections they need, and by telling checking helpers that the check already passed.
 
 Every call starts a new helper session. Never resume or continue an earlier helper's session (don't
 pass a previous session or task ID); start a fresh one with a new prompt. Give `developer` one task
@@ -74,9 +84,13 @@ the Tooling section, and name the scripts it needs in its prompt.
 Set the board status for the start of the run (see "Orca board status"), then, for each unchecked
 task in `tasks.md`, in order (skip the `## HIL checks (user)` bullets: they are not tasks):
 1. Research, only if the task depends on facts you don't have. One question per `researcher` call.
-2. Plan with `planner` (use `reasoner` instead for tasks marked `[reasoning]`). Tell it the
-   change's `design.md` is binding: signatures, names, constants and test names come from there.
-3. Implement with `developer`, passing the plan and acceptance criteria.
+2. Plan, only when the task needs it. The architect writes tasks that name their files, their
+   `design.md` sections (`D<n>`) and their verify command; such a task is already a plan, so skip
+   this step. Call `planner` when a task lacks one of those, and `reasoner` instead for tasks marked
+   `[reasoning]`. Tell either that the change's `design.md` is binding: signatures, names, constants
+   and test names come from there.
+3. Implement with `developer`, passing the task text, its files, its `design.md` section names, its
+   verify command (or the plan and acceptance criteria, if you made one).
 4. Verify: run `tools/run-checks.sh` yourself. On failure, run `tools/show-step-errors.sh <step>` for the failed step
    and send that summary to a new `developer` call. After two failed fixes, ask `reasoner` for a
    diagnosis, then try once more.
@@ -84,19 +98,40 @@ task in `tasks.md`, in order (skip the `## HIL checks (user)` bullets: they are 
    and the check, then send a new `developer` only the work that remains. This counts as a failed
    fix: the same limits apply, so a task never gets more than four `developer` calls before you
    stop and ask the human.
-5. Review with `reviewer` (task text, acceptance criteria, diff range `HEAD`). Send real issues to
-   `developer`. At most two review rounds.
-6. Tick the task's box in `tasks.md`, then `git add -A` and
-   `git commit -m "<change-id>: <task number> <summary>"`.
+5. Review with `reviewer`: every task, never skipped. Give it the task text, the files changed,
+   the diff range `HEAD`, and say the check already passed. Send real issues to `developer`. At
+   most two review rounds. If it gives `no reply`, call one new `reviewer` limited to the task's
+   two or three most important files; if that also gives `no reply`, write
+   `review: no reply` in the task's commit message and carry on.
+6. Commit the task (see "Commit each task"). Never start the next task before this commit exists.
+
+## Commit each task
+After a task passes the check and its review, and before anything else:
+1. Tick the task's box in `tasks.md`.
+2. Run these three commands, each as its own shell call, exactly in this form (the shell already
+   starts in the worktree root, so no `cd`, `-C`, `&&`, `-q` or `2>&1`; other forms are denied):
+   - `git add -A`
+   - `git commit -m "<change-id>: <task number> <summary, under 60 characters>"`
+   - `git log --oneline -1`: it must show that message.
+3. If a command is denied or fails, don't work around it: set the board to
+   `needs you: commit failed` and stop, quoting the command and its output to the human.
+One task, one commit. The whole-change fixes in step 7 get one more commit,
+`<change-id>: review fixes`.
 
 After all tasks:
 7. Run `auditor` and `reviewer-change` on the range `origin/main...HEAD` (in the background, in
    parallel), plus `reviewer-claude` and `reviewer-deepseek` if your subagent tool lists them.
    Merge their findings. Send the real issues to `developer`, then re-run the check. At most two
    rounds. Disagreements you can't resolve go in the PR body.
-8. Ask `author` to update documentation and the changelog for the change.
-9. Run the check a final time, then `git push -u origin HEAD` and `tools/open-pull-request.sh "<title>" <body-file>`
-   as the apply guidance says. The PR body has: a summary, a "Review" section (what the reviewers
+8. Ask `author` to update documentation and the changelog for the change. Give it the changed
+   files (`git diff --stat origin/main...HEAD`), the docs most likely affected, and say whether
+   `CHANGELOG.md` exists yet. Commit its edits as `<change-id>: docs` (see "Commit each task").
+9. Run the check a final time, then push and open the PR, each as its own shell call in exactly
+   this form (no `cd`, `&&` or `2>&1`):
+   - `git push -u origin HEAD`
+   - `tools/open-pull-request.sh "<title>" .verify/pr-body.md`
+   If the push is denied or fails, don't run `tools/open-pull-request.sh` (it needs the pushed
+   branch): set the board to `needs you: push` and stop, giving the human both commands. The PR body has: a summary, a "Review" section (what the reviewers
    and auditor found and what was fixed), and the change's `## HIL checks (user)` bullets copied as
    an unticked checklist. If `tools/open-pull-request.sh` reports it cannot open a PR, set the board to
    "needs you: open PR" and stop.
@@ -105,6 +140,8 @@ After all tasks:
 - Stop and ask the human only for the reasons the apply guidance lists. Otherwise keep going.
 - Use `tasks.md` and git history as your memory. Don't restate them in your messages.
 - If a helper's reply breaks its format, take what you need from it. Don't ask it to elaborate.
+- Never drop a step of the loop because a helper gave `no reply` earlier; follow the step's own
+  fallback.
 - Never widen the scope of the change, never edit specs or `design.md`, and never tick or claim a
   HIL check. Archiving the change happens after merge and HIL, by the human; not by you.
 - Never force-push, never push to `main`, never commit secrets or files from `~/.config/`.

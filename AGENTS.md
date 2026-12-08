@@ -29,7 +29,7 @@ optional-reviewer switch from `~/.config/litellm/`.
 | --- | --- |
 | [architect](.opencode/agents/architect.md) | Primary. Writes OpenSpec changes with the user, reviews PRs, archives merged changes. Never writes firmware |
 | [orchestrator](.opencode/agents/orchestrator.md) | Primary. Carries one OpenSpec change from tasks to an open PR by calling the helpers below; commits per task |
-| [planner](.opencode/agents/planner.md) | Turns one task into steps and acceptance criteria |
+| [planner](.opencode/agents/planner.md) | Turns one task into steps and acceptance criteria, when the task doesn't already name its files, design sections and verify command |
 | [developer](.opencode/agents/developer.md) | Implements one planned task with its tests |
 | [reviewer](.opencode/agents/reviewer.md) | Reviews one task's diff |
 | [auditor](.opencode/agents/auditor.md) | Safety, security and secrets audit of a whole change |

@@ -32,7 +32,7 @@ session after changing it.
 flowchart TD
     A["1. Architect proposes a change"] --> B{"2. You approve it"}
     B -->|edit| A
-    B -->|approved| C["3. Orchestrator, per task: plan → develop → check → review → commit"]
+    B -->|approved| C["3. Orchestrator, per task: develop → check → review → commit"]
     C --> D["4. Orchestrator: audit + two reviews, docs, push, PR"]
     D --> E["5. Architect reviews the PR; you merge"]
     E --> F["6. You run the HIL checks"]
@@ -76,20 +76,6 @@ chmod 600 ~/.config/litellm/obsidian.*
 
 `tools/run-checks.sh` (step `secrets`) fails if any value from those files, or
 anything shaped like a key, appears in the repo.
-
-## Current Changes
-
-| Change | Depends on | Was |
-| --- | --- | --- |
-| `add-xiao-foundation` | — | spec 001 |
-| `add-atmega-foundation` | — | spec 002 |
-| `add-uart-protocol` | both foundations | spec 003, part 1 |
-| `add-atmega-command-handler` | `add-uart-protocol` | spec 003, part 2 |
-| `add-xiao-link-manager` | `add-atmega-command-handler` | spec 003, part 3 |
-| `add-battery-telemetry` | `add-xiao-link-manager` | spec 003, part 4 |
-
-`openspec list` shows progress; `openspec view` gives a dashboard. Feature
-order: [roadmap.md](roadmap.md).
 
 ## Guardrails
 

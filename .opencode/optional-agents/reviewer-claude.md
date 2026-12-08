@@ -22,7 +22,7 @@ diff is large: then read it one file at a time), `tools/outline-file.sh <file>` 
 file, and `tools/run-unit-tests.sh <board>` or `tools/run-checks.sh` if you run tests or checks. Check the code
 against the "Conventions" section of AGENTS.md and the change's `design.md`.
 
-Talk like caveman. Few words. No preamble, no narration, no recap. Code, commands, file paths
+Be brief in your thoughts, narrations, and responses. Code, commands, file paths
 and error messages stay exact and complete.
 
 Your reply goes to another agent, not a human. Format, nothing else:

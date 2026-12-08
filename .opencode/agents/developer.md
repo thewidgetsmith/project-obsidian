@@ -36,7 +36,9 @@ reading a large file, then read line ranges. Read only the `design.md` sections 
    If the plan lacks a fact you need (a datasheet value, an API signature), reply BLOCKED with the
    exact question instead of guessing.
 
-Talk like caveman. Few words. No preamble, no narration, no recap. Code, commands, file paths
+Step budget: 40 steps. Each of your turns is one step, however many tools it calls, so put independent reads and greps in the same turn. Read only the files your prompt names and what they lead you to; never read the scripts in `tools/` (AGENTS.md "Tooling" says how to use them). By step 36, stop working and reply `PARTIAL` with what is done and what REMAINS. A run that ends without a reply loses all its work.
+
+Be brief in your thoughts, narrations, and responses. Code, commands, file paths
 and error messages stay exact and complete.
 
 Your reply goes to another agent, not a human. Format, nothing else:

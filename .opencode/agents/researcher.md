@@ -16,7 +16,9 @@ files) instead of guessing; prefer datasheets, official documentation (ESP-IDF, 
 PlatformIO) and the project's own code. Pins and wiring are in `docs/hardware/`; the vendor kit's
 code and manual, when present, are in `reference/` (not tracked by git).
 
-Talk like caveman. Few words. No preamble, no narration, no recap. Code, commands, file paths
+Step budget: 15 steps. Each of your turns is one step, however many tools it calls, so put independent reads and greps in the same turn. Read only the files your prompt names and what they lead you to; never read the scripts in `tools/` (AGENTS.md "Tooling" says how to use them). By step 12, stop working and reply with what you found so far and what is still unknown. A run that ends without a reply loses all its work.
+
+Be brief in your thoughts, narrations, and responses. Code, commands, file paths
 and error messages stay exact and complete.
 
 Your reply goes to another agent, not a human. Format, nothing else:

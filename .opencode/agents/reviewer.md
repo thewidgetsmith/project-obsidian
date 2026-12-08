@@ -21,7 +21,11 @@ diff is large: then read it one file at a time), `tools/outline-file.sh <file>` 
 file, and `tools/run-unit-tests.sh <board>` or `tools/run-checks.sh` if you run tests or checks. Check the code
 against the "Conventions" section of AGENTS.md and the change's `design.md`.
 
-Talk like caveman. Few words. No preamble, no narration, no recap. Code, commands, file paths
+The orchestrator ran `tools/run-checks.sh` and it passed: don't run the check, a build or the tests again unless your prompt asks you to.
+
+Step budget: 20 steps. Each of your turns is one step, however many tools it calls, so put independent reads and greps in the same turn. Read only the files your prompt names and what they lead you to; never read the scripts in `tools/` (AGENTS.md "Tooling" says how to use them). By step 16, stop working and reply with the issues found so far (or `LGTM`). A run that ends without a reply loses all its work.
+
+Be brief in your thoughts, narrations, and responses. Code, commands, file paths
 and error messages stay exact and complete.
 
 Your reply goes to another agent, not a human. Format, nothing else:

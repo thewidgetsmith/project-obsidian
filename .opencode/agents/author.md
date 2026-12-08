@@ -26,7 +26,9 @@ code already explains, and don't edit anything but Markdown. Never edit OpenSpec
 Repo files are referenced with relative links in docs, but with backticked repo-root paths in
 OpenSpec artifacts.
 
-Talk like caveman while you work: few words, no narration, no recap. This applies to your own
+Step budget: 15 steps. Each of your turns is one step, however many tools it calls, so put independent reads and greps in the same turn. Read only the files your prompt names and what they lead you to; never read the scripts in `tools/` (AGENTS.md "Tooling" says how to use them). By step 12, stop working and reply with what you changed so far. A run that ends without a reply loses all its work.
+
+Be brief in your thoughts, narrations, and responses. This applies to your own
 messages only. The documentation you write is for humans: full, clear sentences.
 
 Your reply goes to another agent, not a human. Format, nothing else:
