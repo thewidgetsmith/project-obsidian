@@ -195,7 +195,7 @@ static inline protocol_parse_result_t protocol_parse_byte(protocol_parser_t* p, 
 
         case PROTOCOL_STATE_READ_PAYLOAD:
             p->stage[p->index++] = byte;
-            if (p->index == p->len) {
+            if (p->index == p->len + 1U) {
                 p->state = PROTOCOL_STATE_READ_CRC;
             }
             return PROTOCOL_PARSE_IN_PROGRESS;
@@ -207,7 +207,8 @@ static inline protocol_parse_result_t protocol_parse_byte(protocol_parser_t* p, 
 
         case PROTOCOL_STATE_READ_END:
         default:
-            if (byte == PROTOCOL_END && byte == protocol_crc8(p->stage, (size_t)p->len + 1U)) {
+            if (byte == PROTOCOL_END &&
+                p->stage[p->len + 1U] == protocol_crc8(p->stage, (size_t)p->len + 1U)) {
                 p->state = PROTOCOL_STATE_WAIT_START;
                 return PROTOCOL_PARSE_FRAME_READY;
             }
