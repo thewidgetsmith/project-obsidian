@@ -4,7 +4,7 @@
 
 - [x] 1.1 Create `firmware/xiao/platformio.ini`, `firmware/xiao/CMakeLists.txt`, `firmware/xiao/src/CMakeLists.txt`, `firmware/xiao/sdkconfig.defaults`, `firmware/xiao/partitions.csv` and `firmware/xiao/.clang-tidy` exactly as in design D1 (platform pinned to the version in `tools/container/versions.env`); verify the files exist.
 - [x] 1.2 Create `firmware/xiao/include/config.h` per design D5 and a placeholder `firmware/xiao/src/main.cpp` whose `extern "C" void app_main()` loops forever on `vTaskDelay(pdMS_TO_TICKS(1000))`, with the FreeRTOS includes and the call inside `#ifdef ESP_PLATFORM` (design D6, D8); verify `tools/build-firmware.sh xiao` passes.
-- [ ] 1.3 Update `docs/reference/layout-xiao.md` per design D9; verify `tools/run-checks.sh xiao` passes (docs step).
+- [x] 1.3 Update `docs/reference/layout-xiao.md` per design D9; verify `tools/run-checks.sh xiao` passes (docs step).
 
 ## 2. HAL and mock
 
