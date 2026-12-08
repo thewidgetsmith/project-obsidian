@@ -1,7 +1,7 @@
 ---
 description: Optional (OBSIDIAN_CLOUD_REVIEWERS=1). Independent review of a whole change by Claude (cloud, billed in API credits), for a second opinion before the PR.
 mode: subagent
-model: litellm-claude/claude-sonnet-5-5
+model: litellm/claude-sonnet-5-5
 steps: 25
 permissions:
   - { action: edit, resource: "*", effect: deny }

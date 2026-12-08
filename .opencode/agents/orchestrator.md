@@ -55,8 +55,8 @@ per call, never a range like "3.1-3.4": it has 40 steps and stops mid-work if th
 ## Announce hand-offs
 The human watches your session to follow who is in control. Print one line before each helper call
 and one line when you get control back, nothing more:
-- Before: `>> HANDOFF orchestrator -> <helper>: <task number> <what, a few words>`
-- After: `<< BACK orchestrator <- <helper>: <DONE | PARTIAL | BLOCKED | LGTM | issues | no reply>`
+- Before: `🤝 HANDOFF orchestrator ↘️ <helper>: <task number> <what, a few words>`
+- After: `🤜🤛 BACK orchestrator ↙️ <helper>: <DONE | PARTIAL | BLOCKED | LGTM | issues | no reply>`
 - When you run the check or troubleshoot yourself instead of delegating:
   `== orchestrator: <what you are doing, a few words>`
 For parallel calls, print one HANDOFF line per helper, then one BACK line per helper as each returns.

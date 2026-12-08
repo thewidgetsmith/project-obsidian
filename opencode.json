@@ -43,7 +43,7 @@
   ],
   "providers": {
     "litellm": {
-      "name": "Local models via LiteLLM",
+      "name": "Models via LiteLLM (local, plus the optional cloud reviewers)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "{file:~/.config/litellm/obsidian.base-url}",
@@ -58,18 +58,8 @@
           "name": "Qwen 4 35B-A3B (llama1)",
           "limit": { "context": 131072, "output": 32768 }
         },
-        "deepseek-reasoner": { "name": "DeepSeek Reasoner (optional cloud reviewer, API credits)" }
-      }
-    },
-    "litellm-claude": {
-      "name": "Claude via LiteLLM (optional cloud reviewer, API credits)",
-      "package": "@opencode/ai/providers/anthropic-compatible",
-      "settings": {
-        "baseURL": "{file:~/.config/litellm/obsidian.base-url}",
-        "apiKey": "{file:~/.config/litellm/obsidian.api-key}"
-      },
-      "models": {
-        "claude-sonnet-5-5": { "name": "Claude Sonnet 5.5" }
+        "deepseek-flash": { "name": "DeepSeek Flash (optional cloud reviewer, API credits)" },
+        "claude-sonnet-5-5": { "name": "Claude Sonnet 5.5 (optional cloud reviewer, API credits)" }
       }
     }
   }
