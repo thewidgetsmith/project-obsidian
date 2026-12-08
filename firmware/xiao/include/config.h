@@ -19,6 +19,12 @@
 // ─── Application loop ───
 #define CONFIG_LOOP_PERIOD_MS 10 ///< Main loop period in milliseconds
 
+// ─── Link manager ───
+#define CONFIG_LINK_CONTROL_TICK_MS 10    ///< Minimum period between DRIVE ticks
+#define CONFIG_LINK_HELLO_RETRY_MS 1000   ///< Minimum period between HELLO retries while down
+#define CONFIG_LINK_WATCHDOG_MS 500       ///< Time without uplink activity before the link is down
+#define CONFIG_LINK_TELEMETRY_LOG_MS 1000 ///< Minimum period between telemetry log lines
+
 // ─── Pin assignments ───
 #define CONFIG_UART_TX_PIN 43 ///< Link TX → ATmega D0
 #define CONFIG_UART_RX_PIN 44 ///< Link RX ← ATmega D1
