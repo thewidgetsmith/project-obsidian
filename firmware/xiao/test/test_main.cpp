@@ -29,6 +29,12 @@ void test_utils_format_u32();
 void test_utils_format_u32_short_buffer();
 void test_stubs_wifi_mgr_init();
 void test_stubs_uart_if_init();
+void test_app_init_returns_true();
+void test_app_init_logs_in_order();
+void test_app_loop_once_does_not_wait();
+void test_app_format_summary_ok();
+void test_app_format_summary_failed();
+void test_app_format_summary_short_buffer();
 
 int main() {
     UNITY_BEGIN();
@@ -54,5 +60,11 @@ int main() {
     RUN_TEST(test_utils_format_u32_short_buffer);
     RUN_TEST(test_stubs_wifi_mgr_init);
     RUN_TEST(test_stubs_uart_if_init);
+    RUN_TEST(test_app_init_returns_true);
+    RUN_TEST(test_app_init_logs_in_order);
+    RUN_TEST(test_app_loop_once_does_not_wait);
+    RUN_TEST(test_app_format_summary_ok);
+    RUN_TEST(test_app_format_summary_failed);
+    RUN_TEST(test_app_format_summary_short_buffer);
     return UNITY_END();
 }

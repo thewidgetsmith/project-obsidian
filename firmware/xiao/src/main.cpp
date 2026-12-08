@@ -1,20 +1,18 @@
 /**
  * @file main.cpp
- * @brief Entry point for the XIAO ESP32-S3 firmware.
+ * @brief Entry point for the XIAO ESP32-S3 firmware (design D6).
  *
- * Placeholder: loops forever, yielding to FreeRTOS every second. Task 4.2
- * replaces this with the real boot sequence and main loop.
+ * Includes no ESP-IDF header; the HAL hides the platform details.
  */
 
-#ifdef ESP_PLATFORM
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#endif // ESP_PLATFORM
+#include "app.h"
+#include "config.h"
+#include "hal/hal.h"
 
 extern "C" void app_main() {
-#ifdef ESP_PLATFORM
+    app_init(); // result is in the log; keep running either way
     for (;;) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        app_loop_once();
+        obsidian::hal::delay_ms(CONFIG_LOOP_PERIOD_MS);
     }
-#endif // ESP_PLATFORM
 }
