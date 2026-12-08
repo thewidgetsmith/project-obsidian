@@ -2,7 +2,7 @@
 
 ## 1. Shared protocol header
 
-- [ ] 1.1 Create `firmware/shared/protocol.h` per design D1; verify `tools/run-checks.sh all --only rules,format` passes.
+- [x] 1.1 Create `firmware/shared/protocol.h` per design D1; verify `tools/run-checks.sh all --only rules,format` passes.
 
 ## 2. Protocol tests
 
