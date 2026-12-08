@@ -17,7 +17,7 @@
 
 ## 4. Modules and boot
 
-- [ ] 4.1 Create `firmware/xiao/include/wifi_mgr.h`, `firmware/xiao/src/wifi_mgr.cpp`, `firmware/xiao/include/uart_if.h`, `firmware/xiao/src/uart_if.cpp` per design D6, and `firmware/xiao/test/test_stubs.cpp` with the `test_stubs_*` tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes with 22 tests.
+- [x] 4.1 Create `firmware/xiao/include/wifi_mgr.h`, `firmware/xiao/src/wifi_mgr.cpp`, `firmware/xiao/include/uart_if.h`, `firmware/xiao/src/uart_if.cpp` per design D6, and `firmware/xiao/test/test_stubs.cpp` with the `test_stubs_*` tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes with 22 tests.
 - [ ] 4.2 Create `firmware/xiao/include/app.h` and `firmware/xiao/src/app.cpp` per design D6, replace `firmware/xiao/src/main.cpp` with the D6 version, and add `firmware/xiao/test/test_app.cpp` with the `test_app_*` tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS` with 28 tests.
 
 ## HIL checks (user)

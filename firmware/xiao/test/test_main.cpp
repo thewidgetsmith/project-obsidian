@@ -27,6 +27,8 @@ void test_utils_clamp_i32();
 void test_utils_format_hex();
 void test_utils_format_u32();
 void test_utils_format_u32_short_buffer();
+void test_stubs_wifi_mgr_init();
+void test_stubs_uart_if_init();
 
 int main() {
     UNITY_BEGIN();
@@ -50,5 +52,7 @@ int main() {
     RUN_TEST(test_utils_format_hex);
     RUN_TEST(test_utils_format_u32);
     RUN_TEST(test_utils_format_u32_short_buffer);
+    RUN_TEST(test_stubs_wifi_mgr_init);
+    RUN_TEST(test_stubs_uart_if_init);
     return UNITY_END();
 }
