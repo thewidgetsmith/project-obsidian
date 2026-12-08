@@ -9,11 +9,11 @@
 
 #include <stdint.h>
 
+#include "cmd_handler.h"
 #include "config.h"
 #include "hal/hal.h"
 #include "motor.h"
 #include "telemetry.h"
-#include "uart_if.h"
 #include "utils/utils.h"
 
 using namespace obsidian;
@@ -42,9 +42,9 @@ bool app_init() {
         failures++;
     }
 
-    // 5. UART link interface module.
-    ok = uart_if_init();
-    utils::log_print_P(PSTR("uart_if: "));
+    // 5. Command handler module.
+    ok = cmd_handler_init();
+    utils::log_print_P(PSTR("cmd_handler: "));
     if (ok) {
         utils::log_println_P(PSTR("OK"));
     } else {
@@ -58,8 +58,8 @@ bool app_init() {
 }
 
 void app_loop_once() {
+    cmd_handler_poll();
     telemetry_poll();
-    uart_if_poll();
 }
 
 void app_log_summary(uint8_t failures) {

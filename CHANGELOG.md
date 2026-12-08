@@ -5,6 +5,23 @@ All notable changes to Project Obsidian are documented here.
 ## [Unreleased]
 
 ### Added
+
+- ATmega command handler (`add-atmega-command-handler`): replaces the
+  `uart_if` stub with a framed UART transport
+  (`firmware/atmega/include/uart_if.h`, `firmware/atmega/src/uart_if.cpp`) —
+  non-blocking receive with a 10 ms inter-byte timeout, frame send, and an
+  error counter — and adds `cmd_handler`
+  (`firmware/atmega/include/cmd_handler.h`, `firmware/atmega/src/cmd_handler.cpp`),
+  which validates DRIVE/STOP/HELLO frames from the XIAO, sends one reply per
+  frame, zeroes the drive and stops the motors 100 ms after the last valid
+  command (motion-timeout failsafe), rate-limits command/ACK logging on the
+  debug log port, and maps the gimbal angle. Wired into `app.cpp`
+  (`cmd_handler: OK` startup line; `app_loop_once()` =
+  `cmd_handler_poll(); telemetry_poll();`). New config constants
+  `CONFIG_MOTION_TIMEOUT_MS` / `CONFIG_CMD_LOG_INTERVAL_MS` in
+  `firmware/atmega/include/config.h`.
+- 17 Unity host unit tests (`firmware/atmega/test/test_uart_if.cpp`,
+  `firmware/atmega/test/test_cmd_handler.cpp`); 64/64 ATmega tests passing.
 - Shared UART wire protocol (`firmware/shared/protocol.h`): the single,
   header-only, C-compatible definition of the link between the XIAO
   ESP32-S3 and the ATmega328P — frame format START(0x7E)/LEN/CMD/PAYLOAD/

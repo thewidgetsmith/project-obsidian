@@ -15,14 +15,14 @@
  * @brief Run the boot sequence.
  *
  * Order: motor safe state first, then the log and link UARTs, then the
- * telemetry and uart_if modules, then the summary line.
+ * telemetry and cmd_handler modules, then the summary line.
  *
  * @return true when every module init returned true.
  */
 bool app_init();
 
 /**
- * @brief One main-loop pass: telemetry_poll(); uart_if_poll(); never waits.
+ * @brief One main-loop pass: cmd_handler_poll(); telemetry_poll(); never waits.
  */
 void app_loop_once();
 

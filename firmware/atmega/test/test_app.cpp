@@ -7,11 +7,11 @@
  * pass never waits, and the summary lines.
  */
 #include "app.h"
+#include "cmd_handler.h"
 #include "config.h"
 #include "motor.h"
 #include "telemetry.h"
 #include "test_mock_hal.h"
-#include "uart_if.h"
 #include "unity.h"
 
 using namespace obsidian;
@@ -36,7 +36,7 @@ void test_app_init_logs_in_order(void) {
     app_init();
     const char* expected = "ATmega firmware starting\r\n"
                            "telemetry: OK\r\n"
-                           "uart_if: OK\r\n"
+                           "cmd_handler: OK\r\n"
                            "ATmega firmware initialized — all subsystems ready\r\n";
     TEST_ASSERT_EQUAL_STRING(expected, (const char*)hal::mock::log_data());
 }
@@ -47,6 +47,8 @@ void test_app_init_opens_link_uart(void) {
 }
 
 void test_app_loop_once_does_not_wait(void) {
+    // Reset handler state so earlier tests' drive cannot log `motion timeout`.
+    cmd_handler_init();
     hal::mock::set_now_ms(500);
     app_loop_once();
     TEST_ASSERT_EQUAL_UINT32(500, hal::now_ms());
