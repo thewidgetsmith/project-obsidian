@@ -9,7 +9,7 @@
 - [x] 2.1 Add the design D2 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/link_mgr.h` and `firmware/xiao/src/link_mgr.cpp` per design D2 without step 1 of `link_mgr_poll()` (send side only), append `+<link_mgr.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and add `firmware/xiao/test/test_link_mgr.cpp` with the `take_tx_frames` helper and the task 2.1 tests from design D4, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [x] 2.2 Add step 1 of `link_mgr_poll()` (receive, mismatch, battery) and `link_mgr_get_battery` per design D2 to `firmware/xiao/src/link_mgr.cpp`, and add the task 2.2 tests from design D4 to `firmware/xiao/test/test_link_mgr.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
-- [ ] 2.3 Add the telemetry log (step 5 of `link_mgr_poll()`, the `telemetry_count` and `last_telemetry_log_ms` state and `CONFIG_LINK_TELEMETRY_LOG_MS`) per design D2 to `firmware/xiao/src/link_mgr.cpp` and `firmware/xiao/include/config.h`, and add the task 2.3 test from design D4 to `firmware/xiao/test/test_link_mgr.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 2.3 Add the telemetry log (step 5 of `link_mgr_poll()`, the `telemetry_count` and `last_telemetry_log_ms` state and `CONFIG_LINK_TELEMETRY_LOG_MS`) per design D2 to `firmware/xiao/src/link_mgr.cpp` and `firmware/xiao/include/config.h`, and add the task 2.3 test from design D4 to `firmware/xiao/test/test_link_mgr.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 3. App wiring
 

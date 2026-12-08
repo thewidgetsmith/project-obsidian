@@ -280,3 +280,35 @@ void test_link_mgr_version_mismatch_keeps_down() {
     take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
     take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
 }
+
+// ─── Task 2.3 tests ───
+
+void test_link_mgr_telemetry_log_1hz() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    for (uint32_t t = 0; t <= 900; t += 100) {
+        hal::mock::set_now_ms(t);
+        inject_telemetry(11800, -1500, 0x03);
+        link_mgr_poll();
+        take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+        take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+    }
+
+    // t = 1000 with no new frame: the log line is emitted exactly once.
+    hal::mock::set_now_ms(1000);
+    link_mgr_poll();
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    const char* log = (const char*)hal::mock::log_data();
+    TEST_ASSERT_NOT_NULL(strstr(log, "telemetry 10 11800 -1500 0x00000003\n"));
+    // Exactly one occurrence.
+    size_t count = 0;
+    const char* p = log;
+    while ((p = strstr(p, "telemetry 10 11800 -1500 0x00000003\n")) != NULL) {
+        count++;
+        p += 1;
+    }
+    TEST_ASSERT_EQUAL_UINT(1, count);
+}

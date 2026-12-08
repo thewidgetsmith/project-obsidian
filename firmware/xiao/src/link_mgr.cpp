@@ -66,6 +66,121 @@ void log_status_change(link_status_t new_status) {
     g_status = new_status;
 }
 
+/**
+ * @brief Build and log one telemetry line:
+ *        `telemetry <count> <voltage_mv> <current_ma> <flags>` (design D2 step 5).
+ */
+void log_telemetry_line() {
+    char line[48];
+    size_t len = 0;
+    memcpy(&line[len], "telemetry ", 10);
+    len += 10;
+    len += utils::format_u32(g_telemetry_count, &line[len], sizeof(line) - len);
+    line[len++] = ' ';
+    len += utils::format_u32(g_battery.voltage_mv, &line[len], sizeof(line) - len);
+    line[len++] = ' ';
+    if (g_battery.current_ma < 0) {
+        line[len++] = '-';
+        len += utils::format_u32((uint32_t)(-(int32_t)g_battery.current_ma), &line[len],
+                                 sizeof(line) - len);
+    } else {
+        len += utils::format_u32((uint32_t)g_battery.current_ma, &line[len], sizeof(line) - len);
+    }
+    line[len++] = ' ';
+    char hex[11];
+    utils::format_hex(g_battery.flags, hex);
+    memcpy(&line[len], hex, 10);
+    len += 10;
+    line[len] = '\0';
+    utils::log_println(line);
+}
+
+/**
+ * @brief Drain received frames and update the link state (design D2 step 1).
+ * @param now Current time in milliseconds.
+ */
+void process_received_frames(uint32_t now) {
+    uart_frame_t frame = {};
+    while (uart_if_receive(&frame)) {
+        if (frame.cmd < PROTOCOL_UPLINK_FIRST) {
+            continue; // Downlink IDs are ignored.
+        }
+        if (frame.cmd == PROTOCOL_CMD_HELLO_ACK && frame.len == PROTOCOL_LEN_HELLO_ACK) {
+            if (frame.payload[1] == PROTOCOL_STATUS_VERSION_MISMATCH) {
+                g_mismatch = true; // Not activity.
+                continue;
+            }
+            if (frame.payload[1] == PROTOCOL_STATUS_OK) {
+                g_mismatch = false;
+            }
+        }
+        g_rx_seen = true;
+        g_last_rx_ms = now;
+        if (frame.cmd == PROTOCOL_CMD_TELEMETRY && frame.len == PROTOCOL_LEN_TELEMETRY) {
+            protocol_decode_telemetry(frame.payload, &g_battery);
+            g_telemetry_count++;
+            if (g_telemetry_count == 1) {
+                g_last_telemetry_log_ms = now; // First frame since init.
+            }
+            g_have_battery = true;
+        }
+    }
+}
+
+/**
+ * @brief Update the link status and log any transition (design D2 step 2).
+ * @param now Current time in milliseconds.
+ */
+void update_link_status(uint32_t now) {
+    g_up = !g_mismatch && g_rx_seen && ((now - g_last_rx_ms) < CONFIG_LINK_WATCHDOG_MS);
+    link_status_t new_status = LINK_DOWN;
+    if (g_mismatch) {
+        new_status = LINK_MISMATCH;
+    } else if (g_up) {
+        new_status = LINK_UP;
+    }
+    log_status_change(new_status);
+}
+
+/**
+ * @brief Send HELLO if the link is down and retry is due (design D2 step 3).
+ * @param now Current time in milliseconds.
+ */
+void send_hello_if_needed(uint32_t now) {
+    if (!g_up && (!g_hello_sent || ((now - g_last_hello_ms) >= CONFIG_LINK_HELLO_RETRY_MS))) {
+        const uint8_t version = PROTOCOL_VERSION;
+        uart_if_send(PROTOCOL_CMD_HELLO, &version, PROTOCOL_LEN_HELLO);
+        g_hello_sent = true;
+        g_last_hello_ms = now;
+    }
+}
+
+/**
+ * @brief Send a DRIVE tick at the control rate (design D2 step 4).
+ * @param now Current time in milliseconds.
+ */
+void send_drive_tick(uint32_t now) {
+    if (!g_tick_sent || ((now - g_last_tick_ms) >= CONFIG_LINK_CONTROL_TICK_MS)) {
+        uint8_t payload[PROTOCOL_LEN_DRIVE];
+        protocol_encode_drive(&g_drive, payload);
+        uart_if_send(PROTOCOL_CMD_DRIVE, payload, PROTOCOL_LEN_DRIVE);
+        g_tick_sent = true;
+        g_last_tick_ms = now;
+    }
+}
+
+/**
+ * @brief Log one telemetry line per CONFIG_LINK_TELEMETRY_LOG_MS (design D2 step 5).
+ * @param now Current time in milliseconds.
+ */
+void log_telemetry_if_needed(uint32_t now) {
+    if (g_have_battery && ((now - g_last_telemetry_log_ms) >= CONFIG_LINK_TELEMETRY_LOG_MS)) {
+        log_telemetry_line();
+        g_telemetry_count = 0;
+        g_last_telemetry_log_ms = now;
+    }
+}
+
 } // namespace
 
 // ─── Public API ───
@@ -91,55 +206,11 @@ bool link_mgr_init() {
 void link_mgr_poll() {
     const uint32_t now = hal::now_ms();
 
-    // Step 1: drain received frames; uplink frames are activity.
-    uart_frame_t frame = {};
-    while (uart_if_receive(&frame)) {
-        if (frame.cmd < PROTOCOL_UPLINK_FIRST) {
-            continue; // Downlink IDs are ignored.
-        }
-        if (frame.cmd == PROTOCOL_CMD_HELLO_ACK && frame.len == PROTOCOL_LEN_HELLO_ACK) {
-            if (frame.payload[1] == PROTOCOL_STATUS_VERSION_MISMATCH) {
-                g_mismatch = true; // Not activity.
-                continue;
-            }
-            if (frame.payload[1] == PROTOCOL_STATUS_OK) {
-                g_mismatch = false;
-            }
-        }
-        g_rx_seen = true;
-        g_last_rx_ms = now;
-        if (frame.cmd == PROTOCOL_CMD_TELEMETRY && frame.len == PROTOCOL_LEN_TELEMETRY) {
-            protocol_decode_telemetry(frame.payload, &g_battery);
-            g_have_battery = true;
-        }
-    }
-
-    // Step 2: link status from uplink activity.
-    g_up = !g_mismatch && g_rx_seen && ((now - g_last_rx_ms) < CONFIG_LINK_WATCHDOG_MS);
-    link_status_t new_status = LINK_DOWN;
-    if (g_mismatch) {
-        new_status = LINK_MISMATCH;
-    } else if (g_up) {
-        new_status = LINK_UP;
-    }
-    log_status_change(new_status);
-
-    // Step 3: retry HELLO while the link is down.
-    if (!g_up && (!g_hello_sent || ((now - g_last_hello_ms) >= CONFIG_LINK_HELLO_RETRY_MS))) {
-        const uint8_t version = PROTOCOL_VERSION;
-        uart_if_send(PROTOCOL_CMD_HELLO, &version, PROTOCOL_LEN_HELLO);
-        g_hello_sent = true;
-        g_last_hello_ms = now;
-    }
-
-    // Step 4: DRIVE tick at the control rate.
-    if (!g_tick_sent || ((now - g_last_tick_ms) >= CONFIG_LINK_CONTROL_TICK_MS)) {
-        uint8_t payload[PROTOCOL_LEN_DRIVE];
-        protocol_encode_drive(&g_drive, payload);
-        uart_if_send(PROTOCOL_CMD_DRIVE, payload, PROTOCOL_LEN_DRIVE);
-        g_tick_sent = true;
-        g_last_tick_ms = now;
-    }
+    process_received_frames(now);
+    update_link_status(now);
+    send_hello_if_needed(now);
+    send_drive_tick(now);
+    log_telemetry_if_needed(now);
 }
 
 void link_mgr_set_drive(int16_t thrust, int16_t strafe, int16_t yaw, int16_t gimbal) {

@@ -44,6 +44,7 @@ void test_link_mgr_down_after_watchdog();
 void test_link_mgr_battery_stored();
 void test_link_mgr_battery_stale_when_down();
 void test_link_mgr_version_mismatch_keeps_down();
+void test_link_mgr_telemetry_log_1hz();
 void test_app_init_returns_true();
 void test_app_init_logs_in_order();
 void test_app_loop_once_does_not_wait();
@@ -105,6 +106,7 @@ int main() {
     RUN_TEST(test_link_mgr_battery_stored);
     RUN_TEST(test_link_mgr_battery_stale_when_down);
     RUN_TEST(test_link_mgr_version_mismatch_keeps_down);
+    RUN_TEST(test_link_mgr_telemetry_log_1hz);
     RUN_TEST(test_app_init_returns_true);
     RUN_TEST(test_app_init_logs_in_order);
     RUN_TEST(test_app_loop_once_does_not_wait);
