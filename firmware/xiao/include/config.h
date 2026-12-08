@@ -23,22 +23,22 @@
 #define CONFIG_UART_TX_PIN 43 ///< Link TX → ATmega D0
 #define CONFIG_UART_RX_PIN 44 ///< Link RX ← ATmega D1
 
-#define CONFIG_CAMERA_PWDN_PIN -1  ///< Camera power down (not connected)
-#define CONFIG_CAMERA_RESET_PIN -1 ///< Camera reset (not connected)
-#define CONFIG_CAMERA_XCLK_PIN 10  ///< Camera XCLK
-#define CONFIG_CAMERA_SIOD_PIN 40  ///< Camera I2C data
-#define CONFIG_CAMERA_SIOC_PIN 39  ///< Camera I2C clock
-#define CONFIG_CAMERA_VSYNC_PIN 38 ///< Camera VSYNC
-#define CONFIG_CAMERA_HREF_PIN 47  ///< Camera HREF
-#define CONFIG_CAMERA_PCLK_PIN 13  ///< Camera pixel clock
-#define CONFIG_CAMERA_D0_PIN 15    ///< Camera data 0
-#define CONFIG_CAMERA_D1_PIN 17    ///< Camera data 1
-#define CONFIG_CAMERA_D2_PIN 18    ///< Camera data 2
-#define CONFIG_CAMERA_D3_PIN 16    ///< Camera data 3
-#define CONFIG_CAMERA_D4_PIN 14    ///< Camera data 4
-#define CONFIG_CAMERA_D5_PIN 12    ///< Camera data 5
-#define CONFIG_CAMERA_D6_PIN 11    ///< Camera data 6
-#define CONFIG_CAMERA_D7_PIN 48    ///< Camera data 7
+#define CONFIG_CAMERA_PWDN_PIN (-1)  ///< Camera power down (not connected)
+#define CONFIG_CAMERA_RESET_PIN (-1) ///< Camera reset (not connected)
+#define CONFIG_CAMERA_XCLK_PIN 10    ///< Camera XCLK
+#define CONFIG_CAMERA_SIOD_PIN 40    ///< Camera I2C data
+#define CONFIG_CAMERA_SIOC_PIN 39    ///< Camera I2C clock
+#define CONFIG_CAMERA_VSYNC_PIN 38   ///< Camera VSYNC
+#define CONFIG_CAMERA_HREF_PIN 47    ///< Camera HREF
+#define CONFIG_CAMERA_PCLK_PIN 13    ///< Camera pixel clock
+#define CONFIG_CAMERA_D0_PIN 15      ///< Camera data 0
+#define CONFIG_CAMERA_D1_PIN 17      ///< Camera data 1
+#define CONFIG_CAMERA_D2_PIN 18      ///< Camera data 2
+#define CONFIG_CAMERA_D3_PIN 16      ///< Camera data 3
+#define CONFIG_CAMERA_D4_PIN 14      ///< Camera data 4
+#define CONFIG_CAMERA_D5_PIN 12      ///< Camera data 5
+#define CONFIG_CAMERA_D6_PIN 11      ///< Camera data 6
+#define CONFIG_CAMERA_D7_PIN 48      ///< Camera data 7
 
 #define CONFIG_SD_CS_PIN 21  ///< microSD chip select
 #define CONFIG_SD_SCLK_PIN 7 ///< microSD SPI clock
