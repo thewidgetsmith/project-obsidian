@@ -45,6 +45,23 @@ void test_motor_stop_pwm_low_and_latch(void);
 void test_stubs_telemetry_init(void);
 void test_stubs_uart_if_init(void);
 
+// test_protocol.cpp
+void test_protocol_crc8_check_value(void);
+void test_protocol_round_trip_len0(void);
+void test_protocol_round_trip_len8(void);
+void test_protocol_round_trip_len16(void);
+void test_protocol_build_rejects_len17(void);
+void test_protocol_build_rejects_short_buffer(void);
+void test_protocol_bad_crc_rejected(void);
+void test_protocol_bad_end_rejected(void);
+void test_protocol_len_over_max_resyncs(void);
+void test_protocol_timeout_discards_partial(void);
+void test_protocol_resync_after_garbage(void);
+void test_protocol_i16_little_endian(void);
+void test_protocol_drive_layout(void);
+void test_protocol_telemetry_layout(void);
+void test_protocol_compiles_as_c(void);
+
 // test_app.cpp
 void test_app_init_returns_true(void);
 void test_app_init_motor_first(void);
@@ -92,6 +109,21 @@ int main(void) {
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
     RUN_TEST(test_stubs_telemetry_init);
     RUN_TEST(test_stubs_uart_if_init);
+    RUN_TEST(test_protocol_crc8_check_value);
+    RUN_TEST(test_protocol_round_trip_len0);
+    RUN_TEST(test_protocol_round_trip_len8);
+    RUN_TEST(test_protocol_round_trip_len16);
+    RUN_TEST(test_protocol_build_rejects_len17);
+    RUN_TEST(test_protocol_build_rejects_short_buffer);
+    RUN_TEST(test_protocol_bad_crc_rejected);
+    RUN_TEST(test_protocol_bad_end_rejected);
+    RUN_TEST(test_protocol_len_over_max_resyncs);
+    RUN_TEST(test_protocol_timeout_discards_partial);
+    RUN_TEST(test_protocol_resync_after_garbage);
+    RUN_TEST(test_protocol_i16_little_endian);
+    RUN_TEST(test_protocol_drive_layout);
+    RUN_TEST(test_protocol_telemetry_layout);
+    RUN_TEST(test_protocol_compiles_as_c);
     RUN_TEST(test_app_init_returns_true);
     RUN_TEST(test_app_init_motor_first);
     RUN_TEST(test_app_init_logs_in_order);
