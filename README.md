@@ -150,7 +150,8 @@ Combined diagonal inputs produce strafed diagonal movement via the Mecanum wheel
 ## Getting Started
 
 > **Status:** Clean-slate restart. The firmware foundations and the UART link
-> are proposed as OpenSpec changes (`openspec list`); nothing is wired yet.
+> are built as OpenSpec changes (`openspec list`); the XIAO↔ATmega link comes
+> up end to end, and the web UI is still to come.
 
 ### Development Environment
 
