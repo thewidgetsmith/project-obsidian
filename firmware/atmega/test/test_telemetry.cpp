@@ -45,6 +45,10 @@ void test_telemetry_flags_boundaries(void) {
     TEST_ASSERT_EQUAL_UINT8(0x00, telemetry_flags(13000, 10000, false, false));
 }
 
+void test_telemetry_flags_reserved_bits_zero(void) {
+    TEST_ASSERT_EQUAL_UINT8(0, telemetry_flags(13001, 10001, true, true) & 0xE0U);
+}
+
 // ─── Task 2.2: sampling and sending ───
 
 void test_telemetry_averages_8_samples(void) {
@@ -65,7 +69,7 @@ void test_telemetry_averages_8_samples(void) {
     // Decode the payload and check the converted values.
     protocol_telemetry_t t;
     protocol_decode_telemetry(hal::mock::uart_tx_data() + 3, &t); // payload follows START LEN CMD
-    TEST_ASSERT_EQUAL_UINT16(telemetry_voltage_mv(500), t.voltage_mv);
+    TEST_ASSERT_EQUAL_UINT16(7323, t.voltage_mv);
     TEST_ASSERT_EQUAL_INT16(0, t.current_ma);
 }
 
