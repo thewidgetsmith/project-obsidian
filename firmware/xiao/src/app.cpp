@@ -6,7 +6,7 @@
  */
 
 #include "app.h"
-#include "uart_if.h"
+#include "link_mgr.h"
 #include "wifi_mgr.h"
 
 #include <cstddef>
@@ -94,10 +94,10 @@ bool app_init() {
         ++failures;
     }
 
-    const bool uart_ok = uart_if_init();
-    obsidian::utils::log_print("uart_if: ");
-    obsidian::utils::log_println(uart_ok ? "OK" : "FAIL");
-    if (!uart_ok) {
+    const bool link_ok = link_mgr_init();
+    obsidian::utils::log_print("link_mgr: ");
+    obsidian::utils::log_println(link_ok ? "OK" : "FAIL");
+    if (!link_ok) {
         ++failures;
     }
 
@@ -110,5 +110,5 @@ bool app_init() {
 
 void app_loop_once() {
     wifi_mgr_poll();
-    uart_if_poll();
+    link_mgr_poll();
 }

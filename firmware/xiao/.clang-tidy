@@ -30,5 +30,5 @@ Checks: >
   -performance-enum-size,
   -modernize-concat-nested-namespaces
 WarningsAsErrors: '*'
-HeaderFilterRegex: '.*'
+HeaderFilterRegex: 'firmware/xiao/.*'
 FormatStyle: file

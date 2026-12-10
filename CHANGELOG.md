@@ -6,6 +6,27 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- XIAO link manager (`add-xiao-link-manager`): replaces the `uart_if` stub
+  with a framed UART transport over the HAL UART
+  (`firmware/xiao/include/uart_if.h`, `firmware/xiao/src/uart_if.cpp`) —
+  non-blocking receive with a 10 ms inter-byte timeout, frame send, and an
+  error counter saturating at 0xFFFF — and adds `link_mgr`
+  (`firmware/xiao/include/link_mgr.h`, `firmware/xiao/src/link_mgr.cpp`),
+  which brings the link up on its own: HELLO handshake with 1 s retry,
+  DRIVE every 10 ms (clamped ±1000), STOP, a 500 ms uplink watchdog with
+  `link up` / `link down` / `link version mismatch` transition logs,
+  battery storage from TELEMETRY with staleness, and a once-a-second
+  telemetry log line (`telemetry <count> <voltage_mv> <current_ma> <flags>`),
+  plus a small control/battery API (`link_mgr_set_drive`,
+  `link_mgr_send_stop`, `link_mgr_is_up`, `link_mgr_get_battery`). Wired
+  into `app.cpp` (`link_mgr: OK/FAIL` startup line; `app_loop_once()` =
+  `wifi_mgr_poll(); link_mgr_poll();`). New config constants
+  `CONFIG_LINK_CONTROL_TICK_MS` / `CONFIG_LINK_HELLO_RETRY_MS` /
+  `CONFIG_LINK_WATCHDOG_MS` / `CONFIG_LINK_TELEMETRY_LOG_MS` in
+  `firmware/xiao/include/config.h`. Part 3 of 4 of the UART link
+  (roadmap 003); link wiring is hardware-in-the-loop checked.
+- 21 Unity host unit tests (`firmware/xiao/test/test_uart_if.cpp`,
+  `firmware/xiao/test/test_link_mgr.cpp`); 59/59 XIAO tests passing.
 - ATmega command handler (`add-atmega-command-handler`): replaces the
   `uart_if` stub with a framed UART transport
   (`firmware/atmega/include/uart_if.h`, `firmware/atmega/src/uart_if.cpp`) —
@@ -34,7 +55,7 @@ All notable changes to Project Obsidian are documented here.
 - 15 protocol host unit tests per board (`firmware/{xiao,atmega}/test/
   test_protocol.cpp`, identical on both), plus `test_protocol_c.c` proving
   the header compiles as C. Link wiring is hardware-in-the-loop checked
-  later by `add-xiao-link-manager`.
+  by `add-xiao-link-manager` and `add-battery-telemetry`.
 - ATmega328P firmware foundation (`firmware/atmega/`): build skeleton
   (PlatformIO + Arduino, host test env), `config.h`, the `obsidian::hal`
   HAL interface with its Arduino implementation and a host test mock,
