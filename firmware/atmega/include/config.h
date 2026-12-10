@@ -34,6 +34,18 @@
 #define CONFIG_ADC_VOLTAGE_CHANNEL 0 ///< ADC channel for battery voltage
 #define CONFIG_ADC_CURRENT_CHANNEL 1 ///< ADC channel for current sense
 
+// ─── Battery telemetry ───
+#define CONFIG_TELEMETRY_PERIOD_MS 100 ///< Telemetry send period in milliseconds
+#define CONFIG_ADC_REF_MV 5000         ///< ADC reference voltage in millivolts
+#define CONFIG_BATT_VDIV_RATIO_X1000                                                               \
+    3000 ///< Battery divider ratio ×1000 (placeholder until HIL calibration)
+#define CONFIG_BATT_CURRENT_OFFSET_RAW 512 ///< Current-sense offset in raw ADC counts
+#define CONFIG_BATT_CURRENT_MV_PER_A                                                               \
+    100 ///< Current-sense sensitivity in mV per amp (placeholder until HIL calibration)
+#define CONFIG_BATT_OVERVOLT_MV 13000    ///< Overvoltage threshold in millivolts
+#define CONFIG_BATT_UNDERVOLT_MV 10500   ///< Undervoltage threshold in millivolts
+#define CONFIG_BATT_OVERCURRENT_MA 10000 ///< Overcurrent threshold in milliamps
+
 // ─── Command handler ───
 #define CONFIG_MOTION_TIMEOUT_MS 100   ///< Drive command timeout in milliseconds
 #define CONFIG_CMD_LOG_INTERVAL_MS 100 ///< Minimum interval between command log lines
