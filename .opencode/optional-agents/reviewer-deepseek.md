@@ -2,7 +2,7 @@
 description: Optional (OBSIDIAN_CLOUD_REVIEWERS=1). Independent review of a whole change by DeepSeek (cloud, billed in API credits), for a second opinion before the PR.
 mode: subagent
 model: litellm/deepseek-flash
-steps: 25
+steps: 30
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }
