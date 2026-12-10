@@ -86,6 +86,11 @@ void test_motor_init_latches_zero(void) {
     TEST_ASSERT_TRUE(latch_pulsed(0));
 }
 
+void test_motor_outputs_enabled_after_init(void) {
+    motor_init();
+    TEST_ASSERT_TRUE(motor_outputs_enabled());
+}
+
 void test_motor_stop_pwm_low_and_latch(void) {
     motor_init();
     TEST_ASSERT_FALSE(hal::gpio_read(CONFIG_MOTOR_PWM_M1_PIN));

@@ -24,4 +24,9 @@ void motor_init();
  */
 void motor_stop();
 
+/**
+ * @return true when OE was last written low (outputs enabled).
+ */
+bool motor_outputs_enabled();
+
 #endif // MOTOR_H

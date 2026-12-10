@@ -40,6 +40,7 @@ void test_motor_init_oe_low_last(void);
 void test_motor_init_pwm_low(void);
 void test_motor_init_latches_zero(void);
 void test_motor_stop_pwm_low_and_latch(void);
+void test_motor_outputs_enabled_after_init(void);
 
 // test_stubs.cpp
 void test_stubs_telemetry_init(void);
@@ -127,6 +128,7 @@ int main(void) {
     RUN_TEST(test_motor_init_pwm_low);
     RUN_TEST(test_motor_init_latches_zero);
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
+    RUN_TEST(test_motor_outputs_enabled_after_init);
     RUN_TEST(test_stubs_telemetry_init);
     RUN_TEST(test_uart_if_receive_frame);
     RUN_TEST(test_uart_if_two_frames_one_read);

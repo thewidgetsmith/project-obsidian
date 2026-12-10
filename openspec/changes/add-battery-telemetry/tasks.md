@@ -2,7 +2,7 @@
 
 ## 1. Motor flag
 
-- [ ] 1.1 Add `motor_outputs_enabled()` per design D1 to `firmware/atmega/include/motor.h` and `firmware/atmega/src/motor.cpp`, and add `test_motor_outputs_enabled_after_init` to `firmware/atmega/test/test_motor.cpp`, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
+- [x] 1.1 Add `motor_outputs_enabled()` per design D1 to `firmware/atmega/include/motor.h` and `firmware/atmega/src/motor.cpp`, and add `test_motor_outputs_enabled_after_init` to `firmware/atmega/test/test_motor.cpp`, registered in `firmware/atmega/test/test_main.cpp`; verify `tools/run-checks.sh atmega` passes.
 
 ## 2. Telemetry
 
