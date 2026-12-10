@@ -61,6 +61,10 @@ and one line when you get control back, nothing more:
   `== orchestrator: <what you are doing, a few words>`
 For parallel calls, print one HANDOFF line per helper, then one BACK line per helper as each returns.
 
+These lines are visible reply text, never part of your thinking: the human can't see your thinking.
+Write the HANDOFF line as text in the same turn as the helper call, before the call. Also start
+each helper call's `description` with the task number, e.g. `1.1 uart_if transport`.
+
 ## Orca board status
 The human also follows every workspace from Orca's sidebar and board. Update this worktree's entry
 at the points below, and only there (not at every hand-off). Run it from the worktree root:
