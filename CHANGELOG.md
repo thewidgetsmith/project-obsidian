@@ -6,6 +6,24 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- ATmega battery telemetry (`add-battery-telemetry`): replaces the
+  `telemetry` stub with real sampling
+  (`firmware/atmega/include/telemetry.h`, `firmware/atmega/src/telemetry.cpp`)
+  — every `CONFIG_TELEMETRY_PERIOD_MS` (100 ms) it takes an 8-sample average
+  of the battery voltage and current ADC channels, converts them to
+  millivolts and milliamps with pure 32-bit integer math, computes the status
+  flags (MOTORS_ENABLED, LINK_TIMEOUT, OVER/UNDERVOLTAGE, OVERCURRENT) and
+  sends one `TELEMETRY` frame over the link (10 Hz). Adds
+  `motor_outputs_enabled()` to the motor module for the MOTORS_ENABLED flag
+  (`firmware/atmega/include/motor.h`, `firmware/atmega/src/motor.cpp`). New
+  config constants `CONFIG_TELEMETRY_PERIOD_MS` / `CONFIG_ADC_REF_MV` /
+  `CONFIG_BATT_*` in `firmware/atmega/include/config.h`; the divider and
+  current-sensor values (`CONFIG_BATT_VDIV_RATIO_X1000`,
+  `CONFIG_BATT_CURRENT_MV_PER_A`) are placeholders pending HIL calibration.
+  Part 4 of 4 of the UART link (roadmap 003); link wiring is
+  hardware-in-the-loop checked.
+- 11 new Unity host unit tests (`firmware/atmega/test/test_telemetry.cpp`,
+  plus one motor test); 75/75 ATmega tests passing.
 - XIAO link manager (`add-xiao-link-manager`): replaces the `uart_if` stub
   with a framed UART transport over the HAL UART
   (`firmware/xiao/include/uart_if.h`, `firmware/xiao/src/uart_if.cpp`) —
@@ -69,5 +87,6 @@ All notable changes to Project Obsidian are documented here.
 
 The UART protocol change unblocks the follow-up changes
 `add-atmega-command-handler`, `add-xiao-link-manager` and
-`add-battery-telemetry`. The XIAO foundation unblocks `add-wifi-server` and
+`add-battery-telemetry`; `add-battery-telemetry` completes spec 003, part 4
+of 4. The XIAO foundation unblocks `add-wifi-server` and
 `add-xiao-link-manager`.
