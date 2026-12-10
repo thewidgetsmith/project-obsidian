@@ -43,7 +43,7 @@
   ],
   "providers": {
     "litellm": {
-      "name": "Models via LiteLLM (local, plus the optional cloud reviewers)",
+      "name": "LiteLLM",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "{file:~/.config/litellm/obsidian.base-url}",
@@ -58,8 +58,8 @@
           "name": "Qwen 4 35B-A3B (llama1)",
           "limit": { "context": 131072, "output": 32768 }
         },
-        "deepseek-flash": { "name": "DeepSeek Flash (optional cloud reviewer, API credits)" },
-        "claude-sonnet-5-5": { "name": "Claude Sonnet 5.5 (optional cloud reviewer, API credits)" }
+        "deepseek-flash": { "name": "DeepSeek Flash (API credits)" },
+        "claude-sonnet-5-5": { "name": "Claude Sonnet 5.5 (API credits)" }
       }
     }
   }
