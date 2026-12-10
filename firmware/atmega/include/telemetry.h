@@ -1,7 +1,7 @@
 /**
  * @file telemetry.h
- * @brief Battery telemetry module stub: battery voltage and link heartbeat
- *        reporting, to be implemented by the add-battery-telemetry change.
+ * @brief Battery telemetry: battery voltage and current reporting over the
+ *        link at CONFIG_TELEMETRY_PERIOD_MS intervals.
  *
  * Free functions in the global namespace. No heap, no floats, no `std::`.
  */
@@ -14,14 +14,15 @@
 /**
  * @brief Initialize the telemetry module.
  *
- * @return true — stub; the real implementation will configure the ADC.
+ * @return true on success.
  */
 bool telemetry_init();
 
 /**
  * @brief Poll telemetry state and report over the link.
  *
- * No-op stub; the real implementation will sample the battery ADC.
+ * Sends a TELEMETRY frame when CONFIG_TELEMETRY_PERIOD_MS has elapsed since
+ * the last send. Writes no log lines.
  */
 void telemetry_poll();
 

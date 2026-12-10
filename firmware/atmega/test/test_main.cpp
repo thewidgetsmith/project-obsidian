@@ -53,6 +53,8 @@ void test_telemetry_flags_undervoltage_timeout(void);
 void test_telemetry_flags_overvoltage(void);
 void test_telemetry_flags_overcurrent(void);
 void test_telemetry_flags_boundaries(void);
+void test_telemetry_averages_8_samples(void);
+void test_telemetry_sends_at_10hz(void);
 
 // test_uart_if.cpp
 void test_uart_if_receive_frame(void);
@@ -146,6 +148,8 @@ int main(void) {
     RUN_TEST(test_telemetry_flags_overvoltage);
     RUN_TEST(test_telemetry_flags_overcurrent);
     RUN_TEST(test_telemetry_flags_boundaries);
+    RUN_TEST(test_telemetry_averages_8_samples);
+    RUN_TEST(test_telemetry_sends_at_10hz);
     RUN_TEST(test_uart_if_receive_frame);
     RUN_TEST(test_uart_if_two_frames_one_read);
     RUN_TEST(test_uart_if_interbyte_timeout);
