@@ -1,8 +1,6 @@
 /**
  * @file wifi_mgr.h
- * @brief Wi-Fi manager stub for the XIAO ESP32-S3 firmware (design D6).
- *
- * Placeholder until `add-wifi-server` implements the real behaviour.
+ * @brief Wi-Fi access-point manager for the XIAO ESP32-S3 firmware (design D4).
  */
 
 #ifndef WIFI_MGR_H
@@ -14,13 +12,23 @@
 // ─── Lifecycle ───
 
 /**
- * @brief Initialise the Wi-Fi manager.
- * @return true on success (always true in the stub).
+ * @brief Initialise the Wi-Fi manager and start the access point.
+ *
+ * Reads the MAC address, formats the SSID and starts the access point
+ * through the `wifi_mgr_idf_*` adapter. Logs one line on success
+ * (`wifi: AP <ssid> channel <n>`) or `wifi: AP start failed` and returns
+ * false on error.
+ *
+ * @return true on success, false if the MAC read or the AP start failed.
  */
 bool wifi_mgr_init();
 
 /**
- * @brief Service the Wi-Fi manager. Does nothing yet.
+ * @brief Service the Wi-Fi manager.
+ *
+ * Polls the joined station count at most once per
+ * `CONFIG_WIFI_STA_POLL_MS` and logs a line when it changes. Does nothing
+ * until `wifi_mgr_init()` succeeded.
  */
 void wifi_mgr_poll();
 

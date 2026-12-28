@@ -21,6 +21,7 @@ void test_app_init_returns_true() {
 void test_app_init_logs_in_order() {
     app_init();
     static const char expected[] = "XIAO firmware starting\n"
+                                   "wifi: AP obsidian-A1B2 channel 6\n"
                                    "wifi_mgr: OK\n"
                                    "link_mgr: OK\n"
                                    "XIAO firmware initialized \xE2\x80\x94 all subsystems ready\n";
