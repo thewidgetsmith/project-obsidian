@@ -40,9 +40,22 @@ void test_motor_init_oe_low_last(void);
 void test_motor_init_pwm_low(void);
 void test_motor_init_latches_zero(void);
 void test_motor_stop_pwm_low_and_latch(void);
+void test_motor_outputs_enabled_after_init(void);
 
 // test_stubs.cpp
 void test_stubs_telemetry_init(void);
+
+// test_telemetry.cpp
+void test_telemetry_voltage_conversion(void);
+void test_telemetry_current_conversion(void);
+void test_telemetry_current_negative(void);
+void test_telemetry_flags_undervoltage_timeout(void);
+void test_telemetry_flags_overvoltage(void);
+void test_telemetry_flags_overcurrent(void);
+void test_telemetry_flags_boundaries(void);
+void test_telemetry_flags_reserved_bits_zero(void);
+void test_telemetry_averages_8_samples(void);
+void test_telemetry_sends_at_10hz(void);
 
 // test_uart_if.cpp
 void test_uart_if_receive_frame(void);
@@ -127,7 +140,18 @@ int main(void) {
     RUN_TEST(test_motor_init_pwm_low);
     RUN_TEST(test_motor_init_latches_zero);
     RUN_TEST(test_motor_stop_pwm_low_and_latch);
+    RUN_TEST(test_motor_outputs_enabled_after_init);
     RUN_TEST(test_stubs_telemetry_init);
+    RUN_TEST(test_telemetry_voltage_conversion);
+    RUN_TEST(test_telemetry_current_conversion);
+    RUN_TEST(test_telemetry_current_negative);
+    RUN_TEST(test_telemetry_flags_undervoltage_timeout);
+    RUN_TEST(test_telemetry_flags_overvoltage);
+    RUN_TEST(test_telemetry_flags_overcurrent);
+    RUN_TEST(test_telemetry_flags_boundaries);
+    RUN_TEST(test_telemetry_flags_reserved_bits_zero);
+    RUN_TEST(test_telemetry_averages_8_samples);
+    RUN_TEST(test_telemetry_sends_at_10hz);
     RUN_TEST(test_uart_if_receive_frame);
     RUN_TEST(test_uart_if_two_frames_one_read);
     RUN_TEST(test_uart_if_interbyte_timeout);

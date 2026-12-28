@@ -17,6 +17,7 @@ using namespace obsidian;
 // ─── Shadow state ───
 
 static uint8_t s_latched = 0;
+static bool outputs_enabled = false;
 
 // ─── Shift register helpers ───
 
@@ -37,9 +38,10 @@ static void shift_out_byte(uint8_t value) {
 // ─── Public API ───
 
 void motor_init() {
-    // 1. OE HIGH FIRST — enable the shift register outputs.
+    // 1. OE HIGH FIRST — disable the shift register outputs (OE is active-low).
     hal::gpio_init(CONFIG_SR_OE_PIN, hal::PinDir::Output);
     hal::gpio_write(CONFIG_SR_OE_PIN, true);
+    outputs_enabled = false;
 
     // 2. All PWM pins low.
     hal::gpio_init(CONFIG_MOTOR_PWM_M1_PIN, hal::PinDir::Output);
@@ -60,8 +62,9 @@ void motor_init() {
     hal::gpio_write(CONFIG_SR_DATA_PIN, false);
     shift_out_byte(0x00);
 
-    // 4. OE LOW LAST — disable the shift register outputs.
+    // 4. OE LOW LAST — enable the shift register outputs (OE is active-low).
     hal::gpio_write(CONFIG_SR_OE_PIN, false);
+    outputs_enabled = true;
 }
 
 void motor_stop() {
@@ -73,4 +76,8 @@ void motor_stop() {
 
     // Shift out 0x00 and latch. OE is not touched here.
     shift_out_byte(0x00);
+}
+
+bool motor_outputs_enabled() {
+    return outputs_enabled;
 }
