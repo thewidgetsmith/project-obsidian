@@ -19,7 +19,8 @@ All notable changes to Project Obsidian are documented here.
   config constants `CONFIG_TELEMETRY_PERIOD_MS` / `CONFIG_ADC_REF_MV` /
   `CONFIG_BATT_*` in `firmware/atmega/include/config.h`; the divider and
   current-sensor values (`CONFIG_BATT_VDIV_RATIO_X1000`,
-  `CONFIG_BATT_CURRENT_MV_PER_A`) are placeholders pending HIL calibration.
+  `CONFIG_BATT_CURRENT_MV_PER_A`) were verified against a multimeter during
+  HIL testing and needed no calibration adjustment.
   Part 4 of 4 of the UART link (roadmap 003); link wiring is
   hardware-in-the-loop checked.
 - 11 new Unity host unit tests (`firmware/atmega/test/test_telemetry.cpp`,
