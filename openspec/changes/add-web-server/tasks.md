@@ -2,7 +2,7 @@
 
 ## 1. Shared state
 
-- [ ] 1.1 Add `critical_enter`/`critical_exit` per design D1 to `firmware/xiao/include/hal/hal.h` and `firmware/xiao/src/hal/hal.cpp`, add `critical_depth`/`critical_enter_count` to `firmware/xiao/test/test_mock_hal.h` and `firmware/xiao/test/test_mock_hal.cpp`, and add `test_hal_critical_section_depth` from design D10 to `firmware/xiao/test/test_hal.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 1.1 Add `critical_enter`/`critical_exit` per design D1 to `firmware/xiao/include/hal/hal.h` and `firmware/xiao/src/hal/hal.cpp`, add `critical_depth`/`critical_enter_count` to `firmware/xiao/test/test_mock_hal.h` and `firmware/xiao/test/test_mock_hal.cpp`, and add `test_hal_critical_section_depth` from design D10 to `firmware/xiao/test/test_hal.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 1.2 Add `link_reason_t`, `link_state_t`, `g_peer_version` and `link_mgr_get_state` per design D2 to `firmware/xiao/include/link_mgr.h` and `firmware/xiao/src/link_mgr.cpp`, and add the task 1.2 tests from design D10 to `firmware/xiao/test/test_link_mgr.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 2. Status

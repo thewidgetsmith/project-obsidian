@@ -82,6 +82,24 @@ size_t uart_write(const uint8_t* data, size_t len);
  */
 size_t uart_read(uint8_t* buf, size_t len, uint32_t timeout_ms);
 
+// ─── Critical section ───
+
+/**
+ * @brief Enter the shared critical section (any task).
+ *
+ * Disables scheduling so the caller can update shared data atomically.
+ * Holders copy plain data only: no logging, no waiting, no calls into
+ * other modules or ESP-IDF. Must be paired with `critical_exit()`.
+ */
+void critical_enter();
+
+/**
+ * @brief Leave the shared critical section.
+ *
+ * One exit per enter. Re-enables scheduling.
+ */
+void critical_exit();
+
 } // namespace obsidian::hal
 
 #endif // HAL_HAL_H

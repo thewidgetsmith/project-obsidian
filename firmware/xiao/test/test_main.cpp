@@ -18,6 +18,7 @@ void test_hal_uart_read_empty_returns_zero();
 void test_hal_uart_init_records_baud();
 void test_hal_uart_write_full_returns_accepted();
 void test_hal_reset_clears_state();
+void test_hal_critical_section_depth();
 void test_utils_log_print_no_newline();
 void test_utils_log_println_appends_newline();
 void test_utils_bit_set();
@@ -89,6 +90,7 @@ int main() {
     RUN_TEST(test_hal_uart_init_records_baud);
     RUN_TEST(test_hal_uart_write_full_returns_accepted);
     RUN_TEST(test_hal_reset_clears_state);
+    RUN_TEST(test_hal_critical_section_depth);
     RUN_TEST(test_utils_log_print_no_newline);
     RUN_TEST(test_utils_log_println_appends_newline);
     RUN_TEST(test_utils_bit_set);

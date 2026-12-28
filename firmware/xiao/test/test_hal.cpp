@@ -84,6 +84,17 @@ void test_hal_uart_init_records_baud() {
     TEST_ASSERT_EQUAL_UINT32(115200, obsidian::hal::mock::uart_baud());
 }
 
+// ─── Critical section ───
+
+void test_hal_critical_section_depth() {
+    obsidian::hal::critical_enter();
+    TEST_ASSERT_EQUAL_UINT16(1, obsidian::hal::mock::critical_depth());
+    TEST_ASSERT_EQUAL_UINT32(1, obsidian::hal::mock::critical_enter_count());
+    obsidian::hal::critical_exit();
+    TEST_ASSERT_EQUAL_UINT16(0, obsidian::hal::mock::critical_depth());
+    TEST_ASSERT_EQUAL_UINT32(1, obsidian::hal::mock::critical_enter_count());
+}
+
 // ─── Reset ───
 
 void test_hal_reset_clears_state() {
