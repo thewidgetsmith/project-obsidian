@@ -15,6 +15,9 @@ lower-numbered ones. Numbers are kept from the original spec plan.
 | `add-web-control`    | `add-web-server`     | 004, part 3  |
 | `add-captive-portal` | `add-web-control`    | 004, part 4  |
 | `add-mdns`           | `add-captive-portal` | 004, part 5  |
+| `add-web-assets`     | `add-mdns`           | 005, part 1  |
+| `add-web-status`     | `add-web-assets`     | 005, part 2  |
+| `add-web-drive`      | `add-web-status`     | 005, part 3  |
 
 
 `openspec list` shows progress; `openspec view` gives a dashboard.
@@ -26,7 +29,7 @@ a small OpenSpec change when its turn comes.
 
 | Item                                                               | When                 | Notes                                                                                     |
 | ------------------------------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------- |
-| Bump XIAO platform `espressif32@8.0.0` → `@9.0.0` (ESP-IDF v6.1.1) | After 004, before 005 | Patch release of ESP-IDF. Update `firmware/xiao/platformio.ini` and `docs/reference/toolchain.md`; rebuild `dependencies.lock`; HIL re-check of link, Wi-Fi AP, web control, captive portal and mDNS |
+| Bump XIAO platform `espressif32@8.0.0` → `@9.0.0` (ESP-IDF v6.1.1) | After 004, before 005 | Patch release of ESP-IDF. Update `firmware/xiao/platformio.ini`, `tools/container/versions.env` and `docs/reference/toolchain.md`; rebuild `dependencies.lock`; HIL re-check of link, Wi-Fi AP, web control, captive portal and mDNS |
 
 ### Foundation - 001 to 005
 
@@ -40,7 +43,7 @@ end-to-end communication from smartphone to XIAO to ATmega328P and back.
 | 002 | Firmware Foundation ATmega328P | ATmega328P    | -            | complete    |
 | 003 | Communication Protocol         | Both MCUs     | 001, 002     | complete    |
 | 004 | XIAO WiFi Web Server           | ESP32-S3      | 003          | in progress |
-| 005 | Basic Web Interface            | ESP32-S3 (UI) | 004          | future      |
+| 005 | Basic Web Interface            | ESP32-S3 (UI) | 004          | planned     |
 
 
 ### Rover Control UI - 006 to 009
