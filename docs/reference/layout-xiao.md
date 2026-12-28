@@ -32,6 +32,9 @@ firmware/xiao/
 │   ├── test_main.cpp      # Unity runner; registers every test
 │   ├── test_mock_hal.h    # Mock controls (set clock, inject RX, read TX)
 │   ├── test_mock_hal.cpp  # Mock HAL for host builds
+│   ├── test_mock_net.h    # Network mock controls (fake every *_idf.h adapter)
+│   ├── test_mock_net.cpp  # Network mock for host builds
+│   ├── test_net_mock.cpp  # The network mock's own tests
 │   └── test_<module>.cpp  # One file per module under test
 └── lib/                   # Third-party libraries (user approval required)
 ```

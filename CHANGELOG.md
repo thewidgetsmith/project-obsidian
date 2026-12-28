@@ -6,6 +6,20 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- XIAO Wi-Fi access point (`add-wifi-ap`): replaces the `wifi_mgr` stub with a
+  WPA2 soft-AP named `obsidian-XXXX` — the last two bytes of the soft-AP MAC
+  in uppercase hex — on channel 6, at most 4 stations, power save off
+  (`firmware/xiao/src/wifi_mgr.cpp`, `firmware/xiao/include/config.h`); ESP-IDF
+  calls sit in a thin adapter behind a host-safe header
+  (`firmware/xiao/src/wifi_mgr_idf.cpp`, `firmware/xiao/include/wifi_mgr_idf.h`)
+  that host tests fake via the network mock
+  (`firmware/xiao/test/test_mock_net.cpp`). Logs `wifi: AP <ssid> channel <n>`
+  at boot and `wifi: stations <n>` on join/leave (polled at most 1 Hz). New
+  Unity host tests in `firmware/xiao/test/test_wifi_mgr.cpp` and
+  `firmware/xiao/test/test_net_mock.cpp`; the `test_stubs.cpp` stub test is
+  deleted. Part 1 of 5 of the XIAO Wi-Fi web server (roadmap 004); phone join
+  is hardware-in-the-loop checked.
+
 - ATmega battery telemetry (`add-battery-telemetry`): replaces the
   `telemetry` stub with real sampling
   (`firmware/atmega/include/telemetry.h`, `firmware/atmega/src/telemetry.cpp`)
