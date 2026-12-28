@@ -14,7 +14,7 @@
 - [x] 3.1 Add the design D4 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/web_server_idf.h` per design D4, and add its fake and controls to `firmware/xiao/test/test_mock_net.cpp` and `firmware/xiao/test/test_mock_net.h` and add `test_net_mock_web_defaults` from design D10 to `firmware/xiao/test/test_net_mock.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [x] 3.2 Create `firmware/xiao/include/web_server.h` and `firmware/xiao/src/web_server.cpp` per design D5, append `+<web_server.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_server.cpp` with the `inject_telemetry` helper and the task 3.2 tests from design D10, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [x] 3.3 Wire `web_server_init()`/`web_server_poll()` into `firmware/xiao/src/app.cpp` per design D8 and update `test_app_init_logs_in_order` in `firmware/xiao/test/test_app.cpp`; verify `tools/run-checks.sh xiao` passes.
-- [ ] 3.4 Create `firmware/xiao/web/index.html` per design D7 and `firmware/xiao/src/web_server_idf.cpp` per design D6, add `EMBED_TXTFILES ../web/index.html` to `firmware/xiao/src/CMakeLists.txt`, and update `docs/reference/layout-xiao.md` per design D9; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
+- [x] 3.4 Create `firmware/xiao/web/index.html` per design D7 and `firmware/xiao/src/web_server_idf.cpp` per design D6, add `EMBED_TXTFILES ../web/index.html` to `firmware/xiao/src/CMakeLists.txt`, and update `docs/reference/layout-xiao.md` per design D9; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
 
 ## HIL checks (user)
 
