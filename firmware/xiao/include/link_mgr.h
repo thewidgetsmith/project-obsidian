@@ -23,6 +23,20 @@ struct link_battery_t {
     bool stale;          ///< true when the link is down and the values are old
 };
 
+enum link_reason_t : uint8_t {
+    LINK_REASON_NONE = 0,             ///< Link up
+    LINK_REASON_NO_REPLY = 1,         ///< No uplink frame within CONFIG_LINK_WATCHDOG_MS
+    LINK_REASON_VERSION_MISMATCH = 2, ///< Last HELLO_ACK reported VERSION_MISMATCH
+};
+
+struct link_state_t {
+    bool up;                  ///< link_mgr_is_up()
+    link_reason_t reason;     ///< Why the link is down, NONE while up
+    bool ever_rx;             ///< An uplink frame arrived since link_mgr_init()
+    uint32_t ms_since_uplink; ///< hal::now_ms() - last uplink frame, 0 if none
+    uint8_t peer_version;     ///< Version byte of the last HELLO_ACK, 0 if none
+};
+
 // ─── Public API ───
 
 /**
@@ -67,5 +81,13 @@ bool link_mgr_is_up();
  * @return false when no TELEMETRY frame was received since link_mgr_init().
  */
 bool link_mgr_get_battery(link_battery_t* out);
+
+/**
+ * @brief Copy a snapshot of the link state.
+ * @param out Destination for the link state.
+ *
+ * Main loop only.
+ */
+void link_mgr_get_state(link_state_t* out);
 
 #endif // LINK_MGR_H

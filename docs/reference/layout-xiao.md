@@ -36,6 +36,8 @@ firmware/xiao/
 │   ├── test_mock_net.cpp  # Network mock for host builds
 │   ├── test_net_mock.cpp  # The network mock's own tests
 │   └── test_<module>.cpp  # One file per module under test
+├── web/                   # Files embedded in the firmware (EMBED_TXTFILES in src/CMakeLists.txt)
+├── scripts/               # Build helper scripts (extra_scripts in platformio.ini)
 └── lib/                   # Third-party libraries (user approval required)
 ```
 
@@ -87,5 +89,11 @@ remove entries.
   build adds `-Wpedantic`.
 - **Board settings** (flash size, PSRAM, console) go in `sdkconfig.defaults`.
   The generated `sdkconfig.xiao_esp32s3` is derived from it.
+- **Embedded files:** files in `web/` are listed under `EMBED_TXTFILES` in
+  `src/CMakeLists.txt` and read through their `_binary_<name>_start` / `_end`
+  symbols in an `_idf.cpp` adapter.
+- **`scripts/embed_index.py`** generates the `.S` assembly the build compiles
+  into the firmware, because PlatformIO's SCons layer does not generate
+  embedded files for the project component.
 - **Checks:** `tools/run-checks.sh xiao` formats, lints, builds and tests this
   tree. See [toolchain.md](toolchain.md).

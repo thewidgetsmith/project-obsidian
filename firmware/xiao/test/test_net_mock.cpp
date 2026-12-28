@@ -9,6 +9,7 @@
 #include <unity.h>
 
 #include "test_mock_net.h"
+#include <web_server_idf.h>
 #include <wifi_mgr_idf.h>
 
 void test_net_mock_defaults() {
@@ -28,4 +29,11 @@ void test_net_mock_defaults() {
 
     // station count defaults to 0
     TEST_ASSERT_EQUAL_INT(0, wifi_mgr_idf_station_count());
+}
+
+void test_net_mock_web_defaults() {
+    // web_server_idf_start succeeds by default and records the port
+    TEST_ASSERT_TRUE(web_server_idf_start(8080));
+    TEST_ASSERT_EQUAL_UINT16(1, mock_net::web_start_calls());
+    TEST_ASSERT_EQUAL_UINT16(8080, mock_net::last_web_port());
 }

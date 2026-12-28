@@ -81,6 +81,24 @@ void set_station_count(int n);
  */
 uint16_t station_count_calls();
 
+/**
+ * @brief Set whether `web_server_idf_start` succeeds.
+ * @param ok true for success (default), false for error.
+ */
+void set_web_start_ok(bool ok);
+
+/**
+ * @brief Number of `web_server_idf_start` calls since the last reset.
+ * @return Call count.
+ */
+uint16_t web_start_calls();
+
+/**
+ * @brief Port passed to the last `web_server_idf_start` call.
+ * @return Port, or 0 before the first call.
+ */
+uint16_t last_web_port();
+
 } // namespace mock_net
 
 #endif // TEST_MOCK_NET_H

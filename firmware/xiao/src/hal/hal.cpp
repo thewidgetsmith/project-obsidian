@@ -20,6 +20,7 @@
 #include "freertos/task.h"
 
 static const char* TAG = "hal";
+static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 
 namespace obsidian::hal {
 
@@ -88,6 +89,14 @@ size_t uart_read(uint8_t* buf, size_t len, uint32_t timeout_ms) {
         return 0;
     }
     return static_cast<size_t>(n);
+}
+
+void critical_enter() {
+    taskENTER_CRITICAL(&s_mux);
+}
+
+void critical_exit() {
+    taskEXIT_CRITICAL(&s_mux);
 }
 
 } // namespace obsidian::hal

@@ -42,6 +42,7 @@ protocol_telemetry_t g_battery = {0, 0, 0}; ///< Last received telemetry
 uint16_t g_telemetry_count = 0;             ///< Telemetry frames since the last log line
 uint32_t g_last_telemetry_log_ms = 0;       ///< Time of the last telemetry log line
 link_status_t g_status = LINK_DOWN;         ///< Current link status
+uint8_t g_peer_version = 0;                 ///< Version byte of the last HELLO_ACK
 
 /**
  * @brief Log a status transition line when the status changed.
@@ -106,6 +107,7 @@ void process_received_frames(uint32_t now) {
             continue; // Downlink IDs are ignored.
         }
         if (frame.cmd == PROTOCOL_CMD_HELLO_ACK && frame.len == PROTOCOL_LEN_HELLO_ACK) {
+            g_peer_version = frame.payload[0];
             if (frame.payload[1] == PROTOCOL_STATUS_VERSION_MISMATCH) {
                 g_mismatch = true; // Not activity.
                 continue;
@@ -200,6 +202,7 @@ bool link_mgr_init() {
     g_telemetry_count = 0;
     g_last_telemetry_log_ms = 0;
     g_status = LINK_DOWN;
+    g_peer_version = 0;
     return uart_if_init();
 }
 
@@ -238,4 +241,18 @@ bool link_mgr_get_battery(link_battery_t* out) {
     out->flags = g_battery.flags;
     out->stale = !g_up;
     return true;
+}
+
+void link_mgr_get_state(link_state_t* out) {
+    link_reason_t reason = LINK_REASON_NO_REPLY;
+    if (!g_up && g_mismatch) {
+        reason = LINK_REASON_VERSION_MISMATCH;
+    } else if (g_up) {
+        reason = LINK_REASON_NONE;
+    }
+    out->up = g_up;
+    out->reason = reason;
+    out->ever_rx = g_rx_seen;
+    out->ms_since_uplink = g_rx_seen ? hal::now_ms() - g_last_rx_ms : 0;
+    out->peer_version = g_peer_version;
 }

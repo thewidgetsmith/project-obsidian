@@ -312,3 +312,88 @@ void test_link_mgr_telemetry_log_1hz() {
     }
     TEST_ASSERT_EQUAL_UINT(1, count);
 }
+
+// ─── Task 1.2 tests ───
+
+void test_link_mgr_state_no_reply_at_boot() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    link_mgr_poll();
+
+    link_state_t state;
+    link_mgr_get_state(&state);
+    TEST_ASSERT_FALSE(state.up);
+    TEST_ASSERT_EQUAL_UINT8(LINK_REASON_NO_REPLY, state.reason);
+    TEST_ASSERT_FALSE(state.ever_rx);
+    TEST_ASSERT_EQUAL_UINT32(0, state.ms_since_uplink);
+    TEST_ASSERT_EQUAL_UINT8(0, state.peer_version);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_state_up() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x00);
+    link_mgr_poll();
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    hal::mock::set_now_ms(100);
+    link_mgr_poll();
+
+    link_state_t state;
+    link_mgr_get_state(&state);
+    TEST_ASSERT_TRUE(state.up);
+    TEST_ASSERT_EQUAL_UINT8(LINK_REASON_NONE, state.reason);
+    TEST_ASSERT_TRUE(state.ever_rx);
+    TEST_ASSERT_EQUAL_UINT32(100, state.ms_since_uplink);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_state_silent_after_watchdog() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    inject_telemetry(11800, 1500, 0x00);
+    link_mgr_poll();
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+
+    hal::mock::set_now_ms(1520);
+    link_mgr_poll();
+
+    link_state_t state;
+    link_mgr_get_state(&state);
+    TEST_ASSERT_FALSE(state.up);
+    TEST_ASSERT_EQUAL_UINT8(LINK_REASON_NO_REPLY, state.reason);
+    TEST_ASSERT_TRUE(state.ever_rx);
+    TEST_ASSERT_EQUAL_UINT32(1520, state.ms_since_uplink);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}
+
+void test_link_mgr_state_version_mismatch() {
+    link_mgr_init();
+    hal::mock::set_now_ms(0);
+
+    // Inject HELLO_ACK {0x02, PROTOCOL_STATUS_VERSION_MISMATCH}.
+    static const uint8_t hello_ack_payload[PROTOCOL_LEN_HELLO_ACK] = {
+        0x02, PROTOCOL_STATUS_VERSION_MISMATCH};
+    uint8_t frame[PROTOCOL_MAX_FRAME];
+    const size_t wire = protocol_build_frame(PROTOCOL_CMD_HELLO_ACK, hello_ack_payload,
+                                             PROTOCOL_LEN_HELLO_ACK, frame, sizeof(frame));
+    hal::mock::uart_inject_rx(frame, wire);
+    link_mgr_poll();
+
+    link_state_t state;
+    link_mgr_get_state(&state);
+    TEST_ASSERT_FALSE(state.up);
+    TEST_ASSERT_EQUAL_UINT8(LINK_REASON_VERSION_MISMATCH, state.reason);
+    TEST_ASSERT_EQUAL_UINT8(2, state.peer_version);
+    take_tx_frames(PROTOCOL_CMD_HELLO, NULL);
+    take_tx_frames(PROTOCOL_CMD_DRIVE, NULL);
+}

@@ -33,6 +33,9 @@ size_t g_tx_len = 0;
 uint8_t g_log[kLogSize];
 size_t g_log_len = 0;
 
+uint16_t g_critical_depth = 0;
+uint32_t g_critical_enter_count = 0;
+
 } // namespace
 
 namespace obsidian::hal {
@@ -85,6 +88,17 @@ size_t uart_read(uint8_t* buf, size_t len, uint32_t timeout_ms) {
     return n;
 }
 
+void critical_enter() {
+    ++g_critical_depth;
+    ++g_critical_enter_count;
+}
+
+void critical_exit() {
+    if (g_critical_depth > 0) {
+        --g_critical_depth;
+    }
+}
+
 } // namespace obsidian::hal
 
 namespace obsidian::hal::mock {
@@ -98,6 +112,8 @@ void reset() {
     g_rx_head = 0;
     g_tx_len = 0;
     g_log_len = 0;
+    g_critical_depth = 0;
+    g_critical_enter_count = 0;
 }
 
 void set_now_ms(uint32_t ms) {
@@ -147,6 +163,16 @@ const uint8_t* log_data() {
 
 void log_clear() {
     g_log_len = 0;
+}
+
+// ─── Critical section ───
+
+uint16_t critical_depth() {
+    return g_critical_depth;
+}
+
+uint32_t critical_enter_count() {
+    return g_critical_enter_count;
 }
 
 } // namespace obsidian::hal::mock

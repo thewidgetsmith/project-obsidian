@@ -85,6 +85,20 @@ const uint8_t* log_data();
  */
 void log_clear();
 
+// ─── Critical section ───
+
+/**
+ * @brief Current nesting depth of the mock critical section.
+ * @return Depth; 0 when not inside a critical section.
+ */
+uint16_t critical_depth();
+
+/**
+ * @brief Number of `critical_enter()` calls since the last reset().
+ * @return Entry count.
+ */
+uint32_t critical_enter_count();
+
 } // namespace obsidian::hal::mock
 
 #endif // TEST_MOCK_HAL_H
