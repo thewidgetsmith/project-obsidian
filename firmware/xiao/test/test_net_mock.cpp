@@ -1,0 +1,31 @@
+/**
+ * @file test_net_mock.cpp
+ * @brief Tests for the network mock (design D7).
+ *
+ * The mock's own tests live here because `tools/check-conventions.py`
+ * does not look for test definitions in `test_mock_*.cpp` files.
+ */
+
+#include <unity.h>
+
+#include "test_mock_net.h"
+#include <wifi_mgr_idf.h>
+
+void test_net_mock_defaults() {
+    // Default MAC: 34:85:18:00:A1:B2
+    uint8_t mac[6];
+    TEST_ASSERT_TRUE(wifi_mgr_idf_read_mac(mac));
+    TEST_ASSERT_EQUAL_UINT8(0x34, mac[0]);
+    TEST_ASSERT_EQUAL_UINT8(0x85, mac[1]);
+    TEST_ASSERT_EQUAL_UINT8(0x18, mac[2]);
+    TEST_ASSERT_EQUAL_UINT8(0x00, mac[3]);
+    TEST_ASSERT_EQUAL_UINT8(0xA1, mac[4]);
+    TEST_ASSERT_EQUAL_UINT8(0xB2, mac[5]);
+
+    // start_ap succeeds by default
+    TEST_ASSERT_TRUE(wifi_mgr_idf_start_ap("a", "b", 1, 2));
+    TEST_ASSERT_EQUAL_UINT16(1, mock_net::start_ap_calls());
+
+    // station count defaults to 0
+    TEST_ASSERT_EQUAL_INT(0, wifi_mgr_idf_station_count());
+}

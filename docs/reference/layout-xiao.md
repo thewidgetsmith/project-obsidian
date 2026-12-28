@@ -32,6 +32,9 @@ firmware/xiao/
 │   ├── test_main.cpp      # Unity runner; registers every test
 │   ├── test_mock_hal.h    # Mock controls (set clock, inject RX, read TX)
 │   ├── test_mock_hal.cpp  # Mock HAL for host builds
+│   ├── test_mock_net.h    # Network mock controls (fake every *_idf.h adapter)
+│   ├── test_mock_net.cpp  # Network mock for host builds
+│   ├── test_net_mock.cpp  # The network mock's own tests
 │   └── test_<module>.cpp  # One file per module under test
 └── lib/                   # Third-party libraries (user approval required)
 ```
@@ -46,9 +49,13 @@ firmware/xiao/
   `#ifdef ESP_PLATFORM` … `#endif`.** Adapters hold thin calls into ESP-IDF
   only and stay out of `build_src_filter`; module logic lives in
   `src/<module>.cpp`, which calls `obsidian::hal` and builds on the host with
-  `-DUNIT_TEST`. Headers in `include/` never include ESP-IDF headers.
-- **Mocks live in `test/test_mock_*.cpp`.** They replace real
-  implementations at link time. Only the HAL is mocked by default.
+  `-DUNIT_TEST`. Headers in `include/` never include ESP-IDF headers. An
+  adapter's API is declared in a host-safe `include/<module>_idf.h`, so the
+  module can call it and host tests can fake it.
+- **Mocks live in `test/test_mock_*.cpp`.** They replace real implementations
+  at link time: the HAL in `test_mock_hal.cpp`, every `*_idf.h` adapter in
+  `test_mock_net.cpp`. The mocks' own tests live in `test_net_mock.cpp`,
+  because the rules check skips `test_mock_*` files.
 - **Tunables and pins go in `include/config.h`** as `CONFIG_*` macros. Pin
   values must match the hardware page. Protocol constants stay in
   `firmware/shared/protocol.h`.
@@ -64,6 +71,7 @@ A module named `foo` adds:
 | `include/foo.h` | `foo_*` free-function API with Doxygen comments |
 | `src/foo.cpp` | Implementation (picked up by the `src/` glob) |
 | `src/foo_idf.cpp` | Only if foo needs ESP-IDF beyond hal:: — thin calls inside #ifdef ESP_PLATFORM; never in build_src_filter |
+| `include/foo_idf.h` | Only with `src/foo_idf.cpp`: the adapter's host-safe API; faked in `test/test_mock_net.cpp` |
 | `test/test_foo.cpp` | `test_foo_<behavior>` tests, registered in `test/test_main.cpp` |
 
 If `foo` is host-safe, append `+<foo.cpp>` to `build_src_filter` in

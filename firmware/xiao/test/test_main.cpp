@@ -1,9 +1,11 @@
 #include <unity.h>
 
 #include "test_mock_hal.h"
+#include "test_mock_net.h"
 
 void setUp() {
     obsidian::hal::mock::reset();
+    mock_net::reset();
 }
 void tearDown() {}
 
@@ -27,7 +29,15 @@ void test_utils_clamp_i32();
 void test_utils_format_hex();
 void test_utils_format_u32();
 void test_utils_format_u32_short_buffer();
-void test_stubs_wifi_mgr_init();
+void test_wifi_mgr_format_ssid();
+void test_wifi_mgr_format_ssid_exact_buffer();
+void test_wifi_mgr_format_ssid_short_buffer();
+void test_wifi_mgr_init_starts_ap();
+void test_wifi_mgr_init_mac_fail();
+void test_wifi_mgr_init_start_fail();
+void test_wifi_mgr_poll_logs_station_changes();
+void test_wifi_mgr_poll_once_per_second();
+void test_wifi_mgr_poll_after_failed_init_idle();
 void test_uart_if_init_opens_link_uart();
 void test_uart_if_receive_frame();
 void test_uart_if_two_frames_one_read();
@@ -66,6 +76,7 @@ void test_protocol_i16_little_endian();
 void test_protocol_drive_layout();
 void test_protocol_telemetry_layout();
 void test_protocol_compiles_as_c();
+void test_net_mock_defaults();
 
 int main() {
     UNITY_BEGIN();
@@ -89,7 +100,15 @@ int main() {
     RUN_TEST(test_utils_format_hex);
     RUN_TEST(test_utils_format_u32);
     RUN_TEST(test_utils_format_u32_short_buffer);
-    RUN_TEST(test_stubs_wifi_mgr_init);
+    RUN_TEST(test_wifi_mgr_format_ssid);
+    RUN_TEST(test_wifi_mgr_format_ssid_exact_buffer);
+    RUN_TEST(test_wifi_mgr_format_ssid_short_buffer);
+    RUN_TEST(test_wifi_mgr_init_starts_ap);
+    RUN_TEST(test_wifi_mgr_init_mac_fail);
+    RUN_TEST(test_wifi_mgr_init_start_fail);
+    RUN_TEST(test_wifi_mgr_poll_logs_station_changes);
+    RUN_TEST(test_wifi_mgr_poll_once_per_second);
+    RUN_TEST(test_wifi_mgr_poll_after_failed_init_idle);
     RUN_TEST(test_uart_if_init_opens_link_uart);
     RUN_TEST(test_uart_if_receive_frame);
     RUN_TEST(test_uart_if_two_frames_one_read);
@@ -128,5 +147,6 @@ int main() {
     RUN_TEST(test_protocol_drive_layout);
     RUN_TEST(test_protocol_telemetry_layout);
     RUN_TEST(test_protocol_compiles_as_c);
+    RUN_TEST(test_net_mock_defaults);
     return UNITY_END();
 }

@@ -25,6 +25,14 @@
 #define CONFIG_LINK_WATCHDOG_MS 500       ///< Time without uplink activity before the link is down
 #define CONFIG_LINK_TELEMETRY_LOG_MS 1000 ///< Minimum period between telemetry log lines
 
+// ─── Wi-Fi access point ───
+#define CONFIG_WIFI_AP_SSID_PREFIX "obsidian-" ///< SSID prefix; 4 MAC hex digits follow
+#define CONFIG_WIFI_AP_PASSWORD                                                                    \
+    "0b51d1a0"                       ///< WPA2 password (committed on purpose: toy, no internet)
+#define CONFIG_WIFI_AP_CHANNEL 6     ///< 2.4 GHz channel
+#define CONFIG_WIFI_AP_MAX_STA 4     ///< Maximum joined stations
+#define CONFIG_WIFI_STA_POLL_MS 1000 ///< Station-count poll period
+
 // ─── Pin assignments ───
 #define CONFIG_UART_TX_PIN 43 ///< Link TX → ATmega D0
 #define CONFIG_UART_RX_PIN 44 ///< Link RX ← ATmega D1
