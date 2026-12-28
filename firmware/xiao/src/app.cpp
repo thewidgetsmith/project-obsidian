@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "link_mgr.h"
+#include "web_server.h"
 #include "wifi_mgr.h"
 
 #include <cstddef>
@@ -101,6 +102,13 @@ bool app_init() {
         ++failures;
     }
 
+    const bool web_ok = web_server_init();
+    obsidian::utils::log_print("web_server: ");
+    obsidian::utils::log_println(web_ok ? "OK" : "FAIL");
+    if (!web_ok) {
+        ++failures;
+    }
+
     char line[kSummaryBufSize];
     app_format_summary(failures, line, kSummaryBufSize);
     obsidian::utils::log_println(line);
@@ -110,5 +118,6 @@ bool app_init() {
 
 void app_loop_once() {
     wifi_mgr_poll();
+    web_server_poll();
     link_mgr_poll();
 }

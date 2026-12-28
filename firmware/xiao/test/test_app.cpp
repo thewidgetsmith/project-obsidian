@@ -24,6 +24,8 @@ void test_app_init_logs_in_order() {
                                    "wifi: AP obsidian-A1B2 channel 6\n"
                                    "wifi_mgr: OK\n"
                                    "link_mgr: OK\n"
+                                   "web: http server on port 80\n"
+                                   "web_server: OK\n"
                                    "XIAO firmware initialized \xE2\x80\x94 all subsystems ready\n";
     TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, obsidian::hal::mock::log_data(), strlen(expected));
     TEST_ASSERT_EQUAL_UINT(static_cast<int>(strlen(expected)),
