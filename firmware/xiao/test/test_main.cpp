@@ -88,6 +88,7 @@ void test_protocol_drive_layout();
 void test_protocol_telemetry_layout();
 void test_protocol_compiles_as_c();
 void test_net_mock_defaults();
+void test_net_mock_web_defaults();
 
 int main() {
     UNITY_BEGIN();
@@ -170,5 +171,6 @@ int main() {
     RUN_TEST(test_protocol_telemetry_layout);
     RUN_TEST(test_protocol_compiles_as_c);
     RUN_TEST(test_net_mock_defaults);
+    RUN_TEST(test_net_mock_web_defaults);
     return UNITY_END();
 }

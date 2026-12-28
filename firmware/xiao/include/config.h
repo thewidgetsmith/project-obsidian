@@ -74,5 +74,7 @@
 // ─── Web server ───
 #define CONFIG_WEB_API_VERSION 1       ///< "v" in the status JSON
 #define CONFIG_WEB_STATUS_BUF_SIZE 192 ///< Bytes for one status JSON
+#define CONFIG_WEB_HTTP_PORT 80        ///< HTTP server port
+#define CONFIG_WEB_SNAPSHOT_MS 100     ///< Status snapshot refresh period
 
 #endif // CONFIG_H

@@ -9,6 +9,7 @@
 
 #include "test_mock_net.h"
 
+#include <web_server_idf.h>
 #include <wifi_mgr_idf.h>
 
 #include <string.h>
@@ -28,6 +29,9 @@ uint8_t g_last_channel = 0;
 uint8_t g_last_max_sta = 0;
 int g_station_count = 0;
 uint16_t g_station_count_calls = 0;
+bool g_web_start_ok = true;
+uint16_t g_web_start_calls = 0;
+uint16_t g_last_web_port = 0;
 
 } // namespace
 
@@ -45,6 +49,9 @@ void reset() {
     g_last_max_sta = 0;
     g_station_count = 0;
     g_station_count_calls = 0;
+    g_web_start_ok = true;
+    g_web_start_calls = 0;
+    g_last_web_port = 0;
 }
 
 void set_mac(const uint8_t mac[6]) {
@@ -87,6 +94,18 @@ uint16_t station_count_calls() {
     return g_station_count_calls;
 }
 
+void set_web_start_ok(bool ok) {
+    g_web_start_ok = ok;
+}
+
+uint16_t web_start_calls() {
+    return g_web_start_calls;
+}
+
+uint16_t last_web_port() {
+    return g_last_web_port;
+}
+
 } // namespace mock_net
 
 // ─── Faked adapter functions (global namespace) ───
@@ -114,4 +133,10 @@ bool wifi_mgr_idf_start_ap(const char* ssid, const char* password, uint8_t chann
 int wifi_mgr_idf_station_count() {
     g_station_count_calls++;
     return g_station_count;
+}
+
+bool web_server_idf_start(uint16_t port) {
+    g_web_start_calls++;
+    g_last_web_port = port;
+    return g_web_start_ok;
 }
