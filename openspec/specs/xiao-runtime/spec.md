@@ -32,23 +32,25 @@ not do; the link receiver tolerates it.
 - **WHEN** the board boots with USB connected
 - **THEN** init status lines appear on the USB console, ending with `XIAO firmware initialized — all subsystems ready`
 
-### Requirement: Boot sequence
+### Requirement: Module boot sequence
 
-`app_init()` SHALL log `XIAO firmware starting`, initialize `wifi_mgr` and
-then `uart_if`, log one `<module>: OK` or `<module>: FAIL` line for each, log
-the summary line from `app_format_summary`, and return true only when every
-module initialized. `app_main` SHALL call `app_init()` once, SHALL enter the
-main loop whatever it returned, and SHALL NOT return.
+`app_init()` SHALL log `XIAO firmware starting`, initialize each module in the
+order given in the XIAO change that added it (`wifi_mgr` first, then
+`link_mgr`, then later modules), log one `<module>: OK` or `<module>: FAIL`
+line after each module's own init lines, log the summary line from
+`app_format_summary`, and return true only when every module initialized.
+`app_main` SHALL call `app_init()` once, SHALL enter the main loop whatever it
+returned, and SHALL NOT return.
 
 #### Scenario: Boot log order
 
-- **WHEN** a host test calls `app_init()` with the stub modules
-- **THEN** it returns true and the captured log is exactly the four lines `XIAO firmware starting`, `wifi_mgr: OK`, `uart_if: OK`, `XIAO firmware initialized — all subsystems ready`
+- **WHEN** a host test calls `app_init()` with the mocks' defaults
+- **THEN** it returns true, the captured log starts with `XIAO firmware starting`, has one `<module>: OK` line per module in init order, and ends with `XIAO firmware initialized — all subsystems ready`
 
-#### Scenario: HIL: Stubs initialize
+#### Scenario: HIL: Modules initialize
 
 - **WHEN** the firmware boots
-- **THEN** `wifi_mgr` and `uart_if` report `OK` and no panic or reset follows
+- **THEN** every module reports `OK` and no panic or reset follows
 
 ### Requirement: Init failure summary
 
@@ -84,19 +86,6 @@ block.
 
 - **WHEN** the firmware runs for 60 s
 - **THEN** no reset, no task-watchdog message and no core dump appear
-
-### Requirement: Module stubs
-
-`wifi_mgr` and `uart_if` SHALL each expose a documented `<module>_init()` and a
-`<module>_poll()` that does nothing yet, with a `// TODO(<change-id>):` marker
-where later changes add behavior. `wifi_mgr_init()` SHALL return true.
-`uart_if_init()` SHALL open the link UART at `CONFIG_UART_BAUD` and return the
-HAL's result.
-
-#### Scenario: Stub init succeeds
-
-- **WHEN** a host test calls `wifi_mgr_init()` and `uart_if_init()`
-- **THEN** both return true and the mock reports the link UART opened at 115200 baud
 
 ### Requirement: Utility functions
 

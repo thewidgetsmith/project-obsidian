@@ -15,3 +15,5 @@ With the ATmega running its current firmware and the link wired:
 - A phone sees `obsidian-XXXX`, joins it with the password `0b51d1a0`, and gets an address in 192.168.4.x.
 - The XIAO log shows `wifi: stations 1` within about 1 s of the phone joining and `wifi: stations 0` after it leaves.
 - The XIAO log keeps showing `telemetry …` lines and no `link down` while the phone joins and leaves.
+
+All four performed by the user on 2026-12-28 (firmware flashed, phone joined); all passed.
