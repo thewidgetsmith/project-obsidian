@@ -71,4 +71,8 @@
 
 #define CONFIG_LED_PIN 21 ///< User LED (only while SD is unmounted)
 
+// ─── Web server ───
+#define CONFIG_WEB_API_VERSION 1       ///< "v" in the status JSON
+#define CONFIG_WEB_STATUS_BUF_SIZE 192 ///< Bytes for one status JSON
+
 #endif // CONFIG_H

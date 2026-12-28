@@ -7,7 +7,7 @@
 
 ## 2. Status
 
-- [ ] 2.1 Add the design D3 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/web_status.h` and `firmware/xiao/src/web_status.cpp` per design D3, append `+<web_status.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_status.cpp` with the task 2.1 tests from design D10, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 2.1 Add the design D3 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/web_status.h` and `firmware/xiao/src/web_status.cpp` per design D3, append `+<web_status.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_status.cpp` with the task 2.1 tests from design D10, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 3. Web server
 
