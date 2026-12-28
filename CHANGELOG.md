@@ -6,6 +6,54 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- XIAO web server (`add-web-server`): adds an HTTP server on port 80
+  (`firmware/xiao/include/web_server.h`, `firmware/xiao/src/web_server.cpp`)
+  with two routes — `GET /` serves the embedded status page
+  (`firmware/xiao/web/index.html`, embedded through `EMBED_TXTFILES` in
+  `firmware/xiao/src/CMakeLists.txt`), and `GET /status` returns the rover
+  state as JSON (`application/json`, `Cache-Control: no-store`) from the
+  `web_status` formatter (`firmware/xiao/include/web_status.h`,
+  `firmware/xiao/src/web_status.cpp`): link state, battery voltage/current and
+  flags over the UART link, the API version and a `ctl` flag that stays false
+  until the control change. The ESP-IDF calls sit in a thin adapter behind a
+  host-safe header (`firmware/xiao/src/web_server_idf.cpp`,
+  `firmware/xiao/include/web_server_idf.h`) that host tests fake via the
+  network mock (`firmware/xiao/test/test_mock_net.cpp`). The module publishes a
+  status snapshot every `CONFIG_WEB_SNAPSHOT_MS` (100 ms) and never blocks;
+  `app.cpp` logs `web: http server on port 80` and `web_server: OK/FAIL` at
+  boot and calls `web_server_poll()` from the main loop. New config constants
+  `CONFIG_WEB_API_VERSION` / `CONFIG_WEB_STATUS_BUF_SIZE` /
+  `CONFIG_WEB_HTTP_PORT` / `CONFIG_WEB_SNAPSHOT_MS` in
+  `firmware/xiao/include/config.h`. Part 2 of 5 of the XIAO Wi-Fi web server
+  (roadmap 004); the page and the JSON are hardware-in-the-loop checked.
+
+- Link-state tracking (`add-web-server`): `link_mgr` now records why the link
+  is down — `link_reason_t` (`LINK_REASON_NONE`, `LINK_REASON_NO_REPLY`,
+  `LINK_REASON_VERSION_MISMATCH`), whether any uplink frame arrived since
+  boot, the age of the last uplink frame and the peer's protocol version — and
+  exposes it through `link_mgr_get_state()`
+  (`firmware/xiao/include/link_mgr.h`, `firmware/xiao/src/link_mgr.cpp`). The
+  status JSON turns that into `err` / `err_detail` fields, e.g.
+  `"motor controller silent for 1234 ms"` or
+  `"motor controller protocol v2, XIAO v1"`.
+
+- HAL critical sections (`add-web-server`): `hal::critical_enter()` /
+  `hal::critical_exit()`
+  (`firmware/xiao/include/hal/hal.h`, `firmware/xiao/src/hal/hal.cpp`) are
+  reentrant critical sections over a `portMUX_TYPE` that disable scheduling, so
+  the web server can copy the shared status snapshot atomically from the main
+  loop and from the HTTP task. The mock tracks the depth and the enter count.
+
+- 15 Unity host unit tests (`firmware/xiao/test/test_web_status.cpp`,
+  `firmware/xiao/test/test_web_server.cpp`, plus link-state, critical-section
+  and network-mock tests); 86/86 XIAO tests passing.
+
+- PlatformIO embed build fix (`add-web-server`): `firmware/xiao/scripts/embed_index.py`
+  (run as `extra_scripts = post:` in `[env:xiao_esp32s3]` only) generates
+  `$BUILD_DIR/index.html.S` with ESP-IDF's `data_file_embed_asm.cmake`, because
+  PlatformIO's SCons layer compiles the project component's generated `.S` but
+  never generates it for the project target.
+
 - XIAO Wi-Fi access point (`add-wifi-ap`): replaces the `wifi_mgr` stub with a
   WPA2 soft-AP named `obsidian-XXXX` — the last two bytes of the soft-AP MAC
   in uppercase hex — on channel 6, at most 4 stations, power save off
@@ -103,5 +151,5 @@ All notable changes to Project Obsidian are documented here.
 The UART protocol change unblocks the follow-up changes
 `add-atmega-command-handler`, `add-xiao-link-manager` and
 `add-battery-telemetry`; `add-battery-telemetry` completes spec 003, part 4
-of 4. The XIAO foundation unblocks `add-wifi-server` and
+of 4. The XIAO foundation unblocks `add-web-server` and
 `add-xiao-link-manager`.
