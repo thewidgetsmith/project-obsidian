@@ -1,9 +1,11 @@
 #include <unity.h>
 
 #include "test_mock_hal.h"
+#include "test_mock_net.h"
 
 void setUp() {
     obsidian::hal::mock::reset();
+    mock_net::reset();
 }
 void tearDown() {}
 
@@ -66,6 +68,7 @@ void test_protocol_i16_little_endian();
 void test_protocol_drive_layout();
 void test_protocol_telemetry_layout();
 void test_protocol_compiles_as_c();
+void test_net_mock_defaults();
 
 int main() {
     UNITY_BEGIN();
@@ -128,5 +131,6 @@ int main() {
     RUN_TEST(test_protocol_drive_layout);
     RUN_TEST(test_protocol_telemetry_layout);
     RUN_TEST(test_protocol_compiles_as_c);
+    RUN_TEST(test_net_mock_defaults);
     return UNITY_END();
 }
