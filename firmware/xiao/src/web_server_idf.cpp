@@ -83,9 +83,13 @@ bool web_server_idf_start(uint16_t port) {
         return false;
     }
     if (httpd_register_uri_handler(s_server, &k_root_uri) != ESP_OK) {
+        httpd_stop(s_server);
+        s_server = nullptr;
         return false;
     }
     if (httpd_register_uri_handler(s_server, &k_status_uri) != ESP_OK) {
+        httpd_stop(s_server);
+        s_server = nullptr;
         return false;
     }
     return true;
