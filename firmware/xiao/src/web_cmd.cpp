@@ -19,7 +19,11 @@ const web_cmd_def_t kCommands[WEB_CMD_COUNT] = {
 };
 
 /// Longest argument: an optional '-' plus at most 6 digits.
+/// The 6-digit cap keeps the accumulator within int32_t range
+/// (999999 < INT32_MAX); raising it would overflow the accumulator.
 constexpr size_t kArgMaxDigits = 6;
+static_assert(kArgMaxDigits == 6,
+              "kArgMaxDigits must stay 6 so the accumulator stays within int32_t range");
 
 /**
  * @brief Check that a byte is printable ASCII (0x20 to 0x7E).

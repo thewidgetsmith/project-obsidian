@@ -121,6 +121,13 @@ static esp_err_t ws_handler(httpd_req_t* req) {
     if (f.len > CONFIG_WEB_WS_RX_MAX) {
         return ESP_FAIL;
     }
+    // Fragmented commands are not supported: a text message split into
+    // fragments arrives as separate frames, and parsing a fragment as a whole
+    // command would silently count it as BAD. Close instead of parsing a
+    // partial command (same treatment as over-length frames).
+    if (!f.final) {
+        return ESP_FAIL;
+    }
     uint8_t buf[CONFIG_WEB_WS_RX_MAX];
     f.payload = buf;
     if (httpd_ws_recv_frame(req, &f, f.len) != ESP_OK) {
@@ -144,6 +151,8 @@ static void ws_send_work(void* arg) {
     frame.type = HTTPD_WS_TYPE_TEXT;
     frame.payload = reinterpret_cast<uint8_t*>(p->data);
     frame.len = static_cast<uint32_t>(p->len);
+    // Result intentionally ignored: the client may have closed; nothing to do
+    // on the server side (the main loop owns all logging).
     httpd_ws_send_frame_async(s_server, p->fd, &frame);
     free(arg);
 }
@@ -186,6 +195,9 @@ bool web_server_idf_start(uint16_t port) {
 }
 
 bool web_server_idf_send_text(int fd, const char* text, size_t len) {
+    if (s_server == nullptr) {
+        return false;
+    }
     if (len > CONFIG_WEB_STATUS_BUF_SIZE) {
         return false;
     }

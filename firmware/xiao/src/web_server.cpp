@@ -99,6 +99,8 @@ void web_server_poll() {
 
     web_ctl_poll(now);
 
+    // Unsigned 32-bit subtraction wraps intentionally and correctly (same
+    // deliberate signed-difference style as web_ctl.cpp).
     if (now - g_last_push_ms >= CONFIG_WEB_STATUS_PUSH_MS) {
         g_last_push_ms = now;
         const int fd = web_ctl_controller_fd();
