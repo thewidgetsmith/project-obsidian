@@ -13,6 +13,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "config.h"
 #include "esp_http_server.h"
@@ -69,6 +70,7 @@ const httpd_uri_t k_root_uri = {
     .is_websocket = false,
     .handle_ws_control_frames = false,
     .supported_subprotocol = nullptr,
+    .ws_post_handshake_cb = nullptr,
 };
 
 const httpd_uri_t k_status_uri = {
@@ -79,14 +81,10 @@ const httpd_uri_t k_status_uri = {
     .is_websocket = false,
     .handle_ws_control_frames = false,
     .supported_subprotocol = nullptr,
+    .ws_post_handshake_cb = nullptr,
 };
 
 // ─── WebSocket ───
-
-// Pins the hard-coded big-endian close-code bytes in the busy close frame
-// (k_busy below) to CONFIG_WEB_WS_CLOSE_BUSY; if the macro changes this fails.
-static_assert(CONFIG_WEB_WS_CLOSE_BUSY == 0x0FA1,
-              "CONFIG_WEB_WS_CLOSE_BUSY must stay 4001 (0x0FA1 big-endian)");
 
 static void on_close(httpd_handle_t hd, int fd) {
     (void)hd;
@@ -94,22 +92,45 @@ static void on_close(httpd_handle_t hd, int fd) {
     close(fd);
 }
 
+// ESP-IDF 6.1 performs the WebSocket handshake itself and does not call the
+// URI handler for it; ws_post_handshake_cb is where the controller slot is
+// claimed (design D3/D6 intent). Returning ESP_FAIL closes the session and
+// triggers close_fn.
+static esp_err_t ws_post_handshake_cb(httpd_req_t* req) {
+    const int fd = httpd_req_to_sockfd(req);
+    if (web_ctl_on_open(fd, obsidian::hal::now_ms())) {
+        return ESP_OK;
+    }
+    // Slot busy: send the 4001 close frame, then fail so the session closes.
+    // Pins the hard-coded big-endian close-code bytes in the busy close frame
+    // (k_busy below) to CONFIG_WEB_WS_CLOSE_BUSY; if the macro changes this fails.
+    static_assert(CONFIG_WEB_WS_CLOSE_BUSY == 0x0FA1,
+                  "CONFIG_WEB_WS_CLOSE_BUSY must stay 4001 (0x0FA1 big-endian)");
+    httpd_ws_frame_t frame = {};
+    static const uint8_t k_busy[] = {0x0F, 0xA1}; // 4001 big-endian
+    uint8_t payload[sizeof(k_busy) + sizeof("controller busy") - 1];
+    memcpy(payload, k_busy, sizeof(k_busy));
+    memcpy(payload + sizeof(k_busy), "controller busy", sizeof("controller busy") - 1);
+    frame.type = HTTPD_WS_TYPE_CLOSE;
+    frame.payload = payload;
+    frame.len = sizeof(payload);
+    httpd_ws_send_frame(req, &frame);
+    return ESP_FAIL;
+}
+
 static esp_err_t ws_handler(httpd_req_t* req) {
     const int fd = httpd_req_to_sockfd(req);
 
     if (req->method == HTTP_GET) {
-        // Handshake done: claim the controller slot.
-        if (!web_ctl_on_open(fd, obsidian::hal::now_ms())) {
-            httpd_ws_frame_t frame = {};
-            static const uint8_t k_busy[] = {0x0F, 0xA1}; // 4001 big-endian
-            uint8_t payload[sizeof(k_busy) + sizeof("controller busy") - 1];
-            memcpy(payload, k_busy, sizeof(k_busy));
-            memcpy(payload + sizeof(k_busy), "controller busy", sizeof("controller busy") - 1);
-            frame.type = HTTPD_WS_TYPE_CLOSE;
-            frame.payload = payload;
-            frame.len = sizeof(payload);
-            httpd_ws_send_frame(req, &frame);
-            httpd_sess_trigger_close(req->handle, fd);
+        // A plain HTTP GET (e.g. a browser navigating to /ws) is the only
+        // thing that can reach this handler with method HTTP_GET: real
+        // handshakes are handled by ESP-IDF without calling the handler. It
+        // carries no Upgrade header and is not a WebSocket connection, so
+        // reject it with 400 instead of holding the connection open.
+        char upgrade[16];
+        if (httpd_req_get_hdr_value_str(req, "Upgrade", upgrade, sizeof(upgrade)) != ESP_OK ||
+            strcasecmp(upgrade, "websocket") != 0) {
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, NULL);
         }
         return ESP_OK;
     }
@@ -186,6 +207,7 @@ bool web_server_idf_start(uint16_t port) {
     ws.method = HTTP_GET;
     ws.handler = ws_handler;
     ws.is_websocket = true;
+    ws.ws_post_handshake_cb = ws_post_handshake_cb;
     if (httpd_register_uri_handler(s_server, &ws) != ESP_OK) {
         httpd_stop(s_server);
         s_server = nullptr;
