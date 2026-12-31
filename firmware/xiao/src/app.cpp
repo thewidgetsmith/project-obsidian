@@ -6,6 +6,7 @@
  */
 
 #include "app.h"
+#include "captive_dns.h"
 #include "link_mgr.h"
 #include "web_server.h"
 #include "wifi_mgr.h"
@@ -109,6 +110,13 @@ bool app_init() {
         ++failures;
     }
 
+    const bool dns_ok = captive_dns_init();
+    obsidian::utils::log_print("captive_dns: ");
+    obsidian::utils::log_println(dns_ok ? "OK" : "FAIL");
+    if (!dns_ok) {
+        ++failures;
+    }
+
     char line[kSummaryBufSize];
     app_format_summary(failures, line, kSummaryBufSize);
     obsidian::utils::log_println(line);
@@ -120,4 +128,5 @@ void app_loop_once() {
     wifi_mgr_poll();
     web_server_poll();
     link_mgr_poll();
+    captive_dns_poll();
 }

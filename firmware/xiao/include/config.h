@@ -86,4 +86,13 @@
 #define CONFIG_WEB_STATUS_PUSH_MS 500     ///< Status push period to the controller
 #define CONFIG_WEB_WS_CLOSE_BUSY 4001     ///< Close code for a refused client
 
+// ─── Captive portal ───
+#define CONFIG_WIFI_AP_IP_U32 0xC0A80401u   ///< 192.168.4.1, ESP-IDF's default soft-AP address
+#define CONFIG_WIFI_AP_IP_STR "192.168.4.1" ///< The same address as text
+#define CONFIG_CAPTIVE_PORTAL_URI "http://192.168.4.1/" ///< DHCP option 114 and redirect target
+#define CONFIG_DNS_PORT 53                              ///< DNS UDP port
+#define CONFIG_DNS_BUF_SIZE 512                         ///< Largest DNS packet handled
+#define CONFIG_DNS_MAX_PER_POLL 4                       ///< Packets answered per poll
+#define CONFIG_DNS_TTL_S 60                             ///< TTL of the A answer (seconds)
+
 #endif // CONFIG_H

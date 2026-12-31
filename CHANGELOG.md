@@ -6,6 +6,34 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- Captive portal (`add-captive-portal`): a phone that joins `obsidian-XXXX`
+  is sent to the rover's page on its own. A polled DNS responder
+  (`firmware/xiao/include/captive_dns.h`, `firmware/xiao/src/captive_dns.cpp`)
+  listens on UDP port 53 and answers every `A` query with 192.168.4.1
+  (TTL `CONFIG_DNS_TTL_S`, 60 s); every other query type gets no answer
+  records and malformed packets get no reply. The ESP-IDF side — the DNS
+  socket and DHCP option 114 advertising `http://192.168.4.1/` — sits in a
+  thin adapter (`firmware/xiao/include/captive_dns_idf.h`,
+  `firmware/xiao/src/captive_dns_idf.cpp`) that host tests fake via the
+  network mock. The HTTP server now answers unknown paths (the phones'
+  connectivity probes such as `/generate_204`) with `303 See Other` to
+  `http://192.168.4.1/` and a short body, which iOS needs
+  (`firmware/xiao/src/web_server_idf.cpp`). `CONFIG_LWIP_MAX_SOCKETS` is
+  raised to 16 in `firmware/xiao/sdkconfig.defaults` so the DNS socket fits
+  next to the HTTP server's sockets. `app.cpp` calls `captive_dns_init()`
+  after `web_server` (log lines `dns: captive portal on 192.168.4.1` and
+  `captive_dns: OK/FAIL`) and `captive_dns_poll()` last in the main loop.
+  New config constants `CONFIG_WIFI_AP_IP_U32` / `CONFIG_WIFI_AP_IP_STR` /
+  `CONFIG_CAPTIVE_PORTAL_URI` / `CONFIG_DNS_PORT` / `CONFIG_DNS_BUF_SIZE` /
+  `CONFIG_DNS_MAX_PER_POLL` / `CONFIG_DNS_TTL_S` in
+  `firmware/xiao/include/config.h`. Part 4 of 5 of the XIAO Wi-Fi web server
+  (roadmap 004); the sign-in sheet on an Android phone and an iPhone,
+  `nslookup example.com 192.168.4.1` and
+  `curl -i http://192.168.4.1/generate_204` are hardware-in-the-loop checked.
+
+- 17 new Unity host unit tests (`firmware/xiao/test/test_captive_dns.cpp`,
+  plus a network-mock DNS test).
+
 - WebSocket control channel (`add-web-control`): adds a WebSocket on the
   XIAO's HTTP server at `/ws`
   (`firmware/xiao/include/web_server_idf.h`,

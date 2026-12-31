@@ -9,6 +9,8 @@
 
 #include "test_mock_net.h"
 
+#include <captive_dns_idf.h>
+#include <config.h>
 #include <web_server_idf.h>
 #include <wifi_mgr_idf.h>
 
@@ -37,6 +39,24 @@ uint16_t g_ws_send_calls = 0;
 int g_last_ws_fd = -1;
 constexpr size_t kWsTextSize = 256;
 char g_last_ws_text[kWsTextSize] = "";
+bool g_dns_start_ok = true;
+uint16_t g_dns_start_calls = 0;
+char g_last_portal_uri[64] = "";
+constexpr size_t kDnsFifoDepth = 8;
+struct DnsPacket {
+    uint8_t data[CONFIG_DNS_BUF_SIZE];
+    size_t len;
+    uint32_t peer_ip;
+    uint16_t peer_port;
+};
+DnsPacket g_dns_fifo[kDnsFifoDepth];
+size_t g_dns_fifo_head = 0;
+size_t g_dns_fifo_count = 0;
+uint16_t g_dns_send_calls = 0;
+uint8_t g_last_dns_sent[CONFIG_DNS_BUF_SIZE];
+size_t g_last_dns_sent_len = 0;
+uint32_t g_last_dns_peer_ip = 0;
+uint16_t g_last_dns_peer_port = 0;
 
 } // namespace
 
@@ -61,6 +81,15 @@ void reset() {
     g_ws_send_calls = 0;
     g_last_ws_fd = -1;
     g_last_ws_text[0] = '\0';
+    g_dns_start_ok = true;
+    g_dns_start_calls = 0;
+    g_last_portal_uri[0] = '\0';
+    g_dns_fifo_head = 0;
+    g_dns_fifo_count = 0;
+    g_dns_send_calls = 0;
+    g_last_dns_sent_len = 0;
+    g_last_dns_peer_ip = 0;
+    g_last_dns_peer_port = 0;
 }
 
 void set_mac(const uint8_t mac[6]) {
@@ -131,6 +160,48 @@ const char* last_ws_text() {
     return g_last_ws_text;
 }
 
+void set_dns_start_ok(bool ok) {
+    g_dns_start_ok = ok;
+}
+
+uint16_t dns_start_calls() {
+    return g_dns_start_calls;
+}
+
+const char* last_portal_uri() {
+    return g_last_portal_uri;
+}
+
+bool inject_dns_packet(const uint8_t* data, size_t len, uint32_t peer_ip, uint16_t peer_port) {
+    if (g_dns_fifo_count >= kDnsFifoDepth || len > CONFIG_DNS_BUF_SIZE) {
+        return false;
+    }
+    size_t tail = (g_dns_fifo_head + g_dns_fifo_count) % kDnsFifoDepth;
+    memcpy(g_dns_fifo[tail].data, data, len);
+    g_dns_fifo[tail].len = len;
+    g_dns_fifo[tail].peer_ip = peer_ip;
+    g_dns_fifo[tail].peer_port = peer_port;
+    g_dns_fifo_count++;
+    return true;
+}
+
+uint16_t dns_send_calls() {
+    return g_dns_send_calls;
+}
+
+const uint8_t* last_dns_sent(size_t* len) {
+    *len = g_last_dns_sent_len;
+    return g_last_dns_sent;
+}
+
+uint32_t last_dns_peer_ip() {
+    return g_last_dns_peer_ip;
+}
+
+uint16_t last_dns_peer_port() {
+    return g_last_dns_peer_port;
+}
+
 } // namespace mock_net
 
 // ─── Faked adapter functions (global namespace) ───
@@ -175,4 +246,37 @@ bool web_server_idf_send_text(int fd, const char* text, size_t len) {
     }
     g_last_ws_text[n] = '\0';
     return g_ws_send_ok;
+}
+
+bool captive_dns_idf_start(const char* portal_uri) {
+    g_dns_start_calls++;
+    strncpy(g_last_portal_uri, portal_uri, sizeof(g_last_portal_uri) - 1);
+    g_last_portal_uri[sizeof(g_last_portal_uri) - 1] = '\0';
+    return g_dns_start_ok;
+}
+
+size_t captive_dns_idf_recv(uint8_t* buf, size_t len, uint32_t* peer_ip, uint16_t* peer_port) {
+    if (g_dns_fifo_count == 0) {
+        return 0;
+    }
+    const DnsPacket& pkt = g_dns_fifo[g_dns_fifo_head];
+    size_t n = pkt.len < len ? pkt.len : len;
+    memcpy(buf, pkt.data, n);
+    *peer_ip = pkt.peer_ip;
+    *peer_port = pkt.peer_port;
+    g_dns_fifo_head = (g_dns_fifo_head + 1) % kDnsFifoDepth;
+    g_dns_fifo_count--;
+    return n;
+}
+
+bool captive_dns_idf_send(const uint8_t* buf, size_t len, uint32_t peer_ip, uint16_t peer_port) {
+    g_dns_send_calls++;
+    size_t n = len < CONFIG_DNS_BUF_SIZE ? len : CONFIG_DNS_BUF_SIZE;
+    if (buf != nullptr) {
+        memcpy(g_last_dns_sent, buf, n);
+    }
+    g_last_dns_sent_len = n;
+    g_last_dns_peer_ip = peer_ip;
+    g_last_dns_peer_port = peer_port;
+    return true;
 }
