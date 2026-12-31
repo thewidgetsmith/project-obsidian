@@ -6,7 +6,7 @@
 
 ## 2. Control state
 
-- [ ] 2.1 Create `firmware/xiao/include/web_ctl.h` and `firmware/xiao/src/web_ctl.cpp` per design D3 with every function except `web_ctl_poll` (defined empty with its TODO marker), append `+<web_ctl.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_ctl.cpp` with the `take_tx_frames` and `bring_link_up` helpers and the task 2.1 tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 2.1 Create `firmware/xiao/include/web_ctl.h` and `firmware/xiao/src/web_ctl.cpp` per design D3 with every function except `web_ctl_poll` (defined empty with its TODO marker), append `+<web_ctl.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_ctl.cpp` with the `take_tx_frames` and `bring_link_up` helpers and the task 2.1 tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 2.2 Implement `web_ctl_poll` and `apply_command` in `firmware/xiao/src/web_ctl.cpp` per design D3 (remove the TODO marker), and add the task 2.2 tests from design D7 to `firmware/xiao/test/test_web_ctl.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 3. Server
