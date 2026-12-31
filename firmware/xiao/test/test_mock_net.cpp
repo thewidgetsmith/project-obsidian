@@ -32,6 +32,11 @@ uint16_t g_station_count_calls = 0;
 bool g_web_start_ok = true;
 uint16_t g_web_start_calls = 0;
 uint16_t g_last_web_port = 0;
+bool g_ws_send_ok = true;
+uint16_t g_ws_send_calls = 0;
+int g_last_ws_fd = -1;
+constexpr size_t kWsTextSize = 256;
+char g_last_ws_text[kWsTextSize] = "";
 
 } // namespace
 
@@ -52,6 +57,10 @@ void reset() {
     g_web_start_ok = true;
     g_web_start_calls = 0;
     g_last_web_port = 0;
+    g_ws_send_ok = true;
+    g_ws_send_calls = 0;
+    g_last_ws_fd = -1;
+    g_last_ws_text[0] = '\0';
 }
 
 void set_mac(const uint8_t mac[6]) {
@@ -106,6 +115,22 @@ uint16_t last_web_port() {
     return g_last_web_port;
 }
 
+void set_ws_send_ok(bool ok) {
+    g_ws_send_ok = ok;
+}
+
+uint16_t ws_send_calls() {
+    return g_ws_send_calls;
+}
+
+int last_ws_fd() {
+    return g_last_ws_fd;
+}
+
+const char* last_ws_text() {
+    return g_last_ws_text;
+}
+
 } // namespace mock_net
 
 // ─── Faked adapter functions (global namespace) ───
@@ -139,4 +164,15 @@ bool web_server_idf_start(uint16_t port) {
     g_web_start_calls++;
     g_last_web_port = port;
     return g_web_start_ok;
+}
+
+bool web_server_idf_send_text(int fd, const char* text, size_t len) {
+    g_ws_send_calls++;
+    g_last_ws_fd = fd;
+    size_t n = len < kWsTextSize - 1 ? len : kWsTextSize - 1;
+    if (text != nullptr) {
+        memcpy(g_last_ws_text, text, n);
+    }
+    g_last_ws_text[n] = '\0';
+    return g_ws_send_ok;
 }

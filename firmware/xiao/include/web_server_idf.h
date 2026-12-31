@@ -10,6 +10,7 @@
 #define WEB_SERVER_IDF_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 // ─── Web server ───
@@ -20,5 +21,14 @@
  * @return true on success, false on error.
  */
 bool web_server_idf_start(uint16_t port);
+
+/**
+ * @brief Queue a WebSocket text frame for a connected client.
+ * @param fd Client socket file descriptor.
+ * @param text Frame payload.
+ * @param len Payload length in bytes.
+ * @return true on success, false on error.
+ */
+bool web_server_idf_send_text(int fd, const char* text, size_t len);
 
 #endif // WEB_SERVER_IDF_H
