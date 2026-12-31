@@ -2,7 +2,7 @@
 
 ## 1. Commands
 
-- [ ] 1.1 Add the design D1 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/web_cmd.h` and `firmware/xiao/src/web_cmd.cpp` per design D2, append `+<web_cmd.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_cmd.cpp` with the task 1.1 tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 1.1 Add the design D1 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/web_cmd.h` and `firmware/xiao/src/web_cmd.cpp` per design D2, append `+<web_cmd.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_web_cmd.cpp` with the task 1.1 tests from design D7, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
 ## 2. Control state
 
