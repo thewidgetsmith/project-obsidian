@@ -77,4 +77,13 @@
 #define CONFIG_WEB_HTTP_PORT 80        ///< HTTP server port
 #define CONFIG_WEB_SNAPSHOT_MS 100     ///< Status snapshot refresh period
 
+// ─── Web control ───
+#define CONFIG_WEB_CMD_MAX_LEN 64 ///< Longest command frame (bytes)
+#define CONFIG_WEB_CMD_VERB_MAX 8 ///< Longest verb (letters)
+#define CONFIG_WEB_CMD_MAX_ARGS 4 ///< Most arguments any verb takes
+#define CONFIG_WEB_WS_RX_MAX 128  ///< Largest WebSocket frame read; larger closes the socket
+#define CONFIG_WEB_CONTROL_TIMEOUT_MS 300 ///< No valid command this long -> STOP
+#define CONFIG_WEB_STATUS_PUSH_MS 500     ///< Status push period to the controller
+#define CONFIG_WEB_WS_CLOSE_BUSY 4001     ///< Close code for a refused client
+
 #endif // CONFIG_H

@@ -99,6 +99,30 @@ uint16_t web_start_calls();
  */
 uint16_t last_web_port();
 
+/**
+ * @brief Set whether `web_server_idf_send_text` succeeds.
+ * @param ok true for success (default), false for error.
+ */
+void set_ws_send_ok(bool ok);
+
+/**
+ * @brief Number of `web_server_idf_send_text` calls since the last reset.
+ * @return Call count.
+ */
+uint16_t ws_send_calls();
+
+/**
+ * @brief File descriptor passed to the last `web_server_idf_send_text` call.
+ * @return fd, or -1 before the first call.
+ */
+int last_ws_fd();
+
+/**
+ * @brief Text passed to the last `web_server_idf_send_text` call.
+ * @return Copied text (at most 255 bytes), or "" before the first call.
+ */
+const char* last_ws_text();
+
 } // namespace mock_net
 
 #endif // TEST_MOCK_NET_H

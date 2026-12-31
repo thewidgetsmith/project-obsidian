@@ -37,3 +37,11 @@ void test_net_mock_web_defaults() {
     TEST_ASSERT_EQUAL_UINT16(1, mock_net::web_start_calls());
     TEST_ASSERT_EQUAL_UINT16(8080, mock_net::last_web_port());
 }
+
+void test_net_mock_ws_defaults() {
+    // web_server_idf_send_text succeeds by default and records fd and text
+    TEST_ASSERT_TRUE(web_server_idf_send_text(3, "hi", 2));
+    TEST_ASSERT_EQUAL_UINT16(1, mock_net::ws_send_calls());
+    TEST_ASSERT_EQUAL_INT(3, mock_net::last_ws_fd());
+    TEST_ASSERT_EQUAL_STRING("hi", mock_net::last_ws_text());
+}
