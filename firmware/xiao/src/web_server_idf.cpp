@@ -11,8 +11,14 @@
 
 #ifdef ESP_PLATFORM
 
+#include <stdlib.h>
+#include <string.h>
+
 #include "config.h"
 #include "esp_http_server.h"
+#include "hal/hal.h"
+#include "lwip/sockets.h"
+#include "web_ctl.h"
 #include "web_server.h"
 
 // ─── Embedded page ───
@@ -60,6 +66,9 @@ const httpd_uri_t k_root_uri = {
     .method = HTTP_GET,
     .handler = root_get_handler,
     .user_ctx = nullptr,
+    .is_websocket = false,
+    .handle_ws_control_frames = false,
+    .supported_subprotocol = nullptr,
 };
 
 const httpd_uri_t k_status_uri = {
@@ -67,7 +76,77 @@ const httpd_uri_t k_status_uri = {
     .method = HTTP_GET,
     .handler = status_get_handler,
     .user_ctx = nullptr,
+    .is_websocket = false,
+    .handle_ws_control_frames = false,
+    .supported_subprotocol = nullptr,
 };
+
+// ─── WebSocket ───
+
+// Pins the hard-coded big-endian close-code bytes in the busy close frame
+// (k_busy below) to CONFIG_WEB_WS_CLOSE_BUSY; if the macro changes this fails.
+static_assert(CONFIG_WEB_WS_CLOSE_BUSY == 0x0FA1,
+              "CONFIG_WEB_WS_CLOSE_BUSY must stay 4001 (0x0FA1 big-endian)");
+
+static void on_close(httpd_handle_t hd, int fd) {
+    (void)hd;
+    web_ctl_on_close(fd);
+    close(fd);
+}
+
+static esp_err_t ws_handler(httpd_req_t* req) {
+    const int fd = httpd_req_to_sockfd(req);
+
+    if (req->method == HTTP_GET) {
+        // Handshake done: claim the controller slot.
+        if (!web_ctl_on_open(fd, obsidian::hal::now_ms())) {
+            httpd_ws_frame_t frame = {};
+            static const uint8_t k_busy[] = {0x0F, 0xA1}; // 4001 big-endian
+            uint8_t payload[sizeof(k_busy) + sizeof("controller busy") - 1];
+            memcpy(payload, k_busy, sizeof(k_busy));
+            memcpy(payload + sizeof(k_busy), "controller busy", sizeof("controller busy") - 1);
+            frame.type = HTTPD_WS_TYPE_CLOSE;
+            frame.payload = payload;
+            frame.len = sizeof(payload);
+            httpd_ws_send_frame(req, &frame);
+            httpd_sess_trigger_close(req->handle, fd);
+        }
+        return ESP_OK;
+    }
+
+    httpd_ws_frame_t f = {};
+    if (httpd_ws_recv_frame(req, &f, 0) != ESP_OK) {
+        return ESP_FAIL;
+    }
+    if (f.len > CONFIG_WEB_WS_RX_MAX) {
+        return ESP_FAIL;
+    }
+    uint8_t buf[CONFIG_WEB_WS_RX_MAX];
+    f.payload = buf;
+    if (httpd_ws_recv_frame(req, &f, f.len) != ESP_OK) {
+        return ESP_FAIL;
+    }
+    if (f.type == HTTPD_WS_TYPE_TEXT) {
+        web_ctl_on_frame(fd, reinterpret_cast<const char*>(buf), f.len, obsidian::hal::now_ms());
+    }
+    return ESP_OK;
+}
+
+struct ws_send_arg {
+    int fd;
+    size_t len;
+    char data[CONFIG_WEB_STATUS_BUF_SIZE];
+};
+
+static void ws_send_work(void* arg) {
+    ws_send_arg* p = static_cast<ws_send_arg*>(arg);
+    httpd_ws_frame_t frame = {};
+    frame.type = HTTPD_WS_TYPE_TEXT;
+    frame.payload = reinterpret_cast<uint8_t*>(p->data);
+    frame.len = static_cast<uint32_t>(p->len);
+    httpd_ws_send_frame_async(s_server, p->fd, &frame);
+    free(arg);
+}
 
 } // namespace
 
@@ -78,6 +157,7 @@ bool web_server_idf_start(uint16_t port) {
     cfg.server_port = port;
     cfg.lru_purge_enable = true;
     cfg.max_uri_handlers = 8;
+    cfg.close_fn = on_close;
 
     if (httpd_start(&s_server, &cfg) != ESP_OK) {
         return false;
@@ -92,14 +172,34 @@ bool web_server_idf_start(uint16_t port) {
         s_server = nullptr;
         return false;
     }
+    httpd_uri_t ws = {};
+    ws.uri = "/ws";
+    ws.method = HTTP_GET;
+    ws.handler = ws_handler;
+    ws.is_websocket = true;
+    if (httpd_register_uri_handler(s_server, &ws) != ESP_OK) {
+        httpd_stop(s_server);
+        s_server = nullptr;
+        return false;
+    }
     return true;
 }
 
-// Temporary stub for task 3.2; replace with the real implementation in task 3.3 (design D6).
 bool web_server_idf_send_text(int fd, const char* text, size_t len) {
-    (void)fd;
-    (void)text;
-    (void)len;
+    if (len > CONFIG_WEB_STATUS_BUF_SIZE) {
+        return false;
+    }
+    ws_send_arg* p = static_cast<ws_send_arg*>(malloc(sizeof(ws_send_arg)));
+    if (p == nullptr) {
+        return false;
+    }
+    p->fd = fd;
+    p->len = len;
+    memcpy(p->data, text, len);
+    if (httpd_queue_work(s_server, ws_send_work, p) != ESP_OK) {
+        free(p);
+        return false;
+    }
     return true;
 }
 
