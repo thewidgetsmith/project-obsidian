@@ -9,6 +9,8 @@
 #include <unity.h>
 
 #include "test_mock_net.h"
+#include <captive_dns_idf.h>
+#include <config.h>
 #include <web_server_idf.h>
 #include <wifi_mgr_idf.h>
 
@@ -44,4 +46,30 @@ void test_net_mock_ws_defaults() {
     TEST_ASSERT_EQUAL_UINT16(1, mock_net::ws_send_calls());
     TEST_ASSERT_EQUAL_INT(3, mock_net::last_ws_fd());
     TEST_ASSERT_EQUAL_STRING("hi", mock_net::last_ws_text());
+}
+
+void test_net_mock_dns_defaults() {
+    // captive_dns_idf_start succeeds by default and records the portal URI
+    TEST_ASSERT_TRUE(captive_dns_idf_start("u"));
+    TEST_ASSERT_EQUAL_STRING("u", mock_net::last_portal_uri());
+
+    // recv returns 0 when nothing is injected
+    uint8_t buf[CONFIG_DNS_BUF_SIZE];
+    uint32_t peer_ip = 0;
+    uint16_t peer_port = 0;
+    TEST_ASSERT_EQUAL_UINT(0, captive_dns_idf_recv(buf, sizeof(buf), &peer_ip, &peer_port));
+
+    // an injected packet comes back with its peer
+    const uint8_t pkt[3] = {0x01, 0x02, 0x03};
+    TEST_ASSERT_TRUE(mock_net::inject_dns_packet(pkt, 3, 0xC0A80402u, 5353));
+    TEST_ASSERT_EQUAL_UINT(3, captive_dns_idf_recv(buf, sizeof(buf), &peer_ip, &peer_port));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(pkt, buf, 3);
+    TEST_ASSERT_EQUAL_UINT32(0xC0A80402u, peer_ip);
+    TEST_ASSERT_EQUAL_UINT16(5353, peer_port);
+
+    // send records the call count and the peer
+    TEST_ASSERT_TRUE(captive_dns_idf_send(pkt, 3, 0xC0A80402u, 5353));
+    TEST_ASSERT_EQUAL_UINT16(1, mock_net::dns_send_calls());
+    TEST_ASSERT_EQUAL_UINT32(0xC0A80402u, mock_net::last_dns_peer_ip());
+    TEST_ASSERT_EQUAL_UINT16(5353, mock_net::last_dns_peer_port());
 }

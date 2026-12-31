@@ -10,6 +10,7 @@
 #ifndef TEST_MOCK_NET_H
 #define TEST_MOCK_NET_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 namespace mock_net {
@@ -122,6 +123,59 @@ int last_ws_fd();
  * @return Copied text (at most 255 bytes), or "" before the first call.
  */
 const char* last_ws_text();
+
+/**
+ * @brief Set whether `captive_dns_idf_start` succeeds.
+ * @param ok true for success (default), false for error.
+ */
+void set_dns_start_ok(bool ok);
+
+/**
+ * @brief Number of `captive_dns_idf_start` calls since the last reset.
+ * @return Call count.
+ */
+uint16_t dns_start_calls();
+
+/**
+ * @brief Portal URI passed to the last `captive_dns_idf_start` call.
+ * @return URI string, or "" before the first call.
+ */
+const char* last_portal_uri();
+
+/**
+ * @brief Inject one DNS query packet for `captive_dns_idf_recv` to return.
+ * @param data      Packet bytes (at most CONFIG_DNS_BUF_SIZE).
+ * @param len       Length of `data` in bytes.
+ * @param peer_ip   Sender's IPv4 address in host order.
+ * @param peer_port Sender's UDP port.
+ * @return true when queued, false when the FIFO is full.
+ */
+bool inject_dns_packet(const uint8_t* data, size_t len, uint32_t peer_ip, uint16_t peer_port);
+
+/**
+ * @brief Number of `captive_dns_idf_send` calls since the last reset.
+ * @return Call count.
+ */
+uint16_t dns_send_calls();
+
+/**
+ * @brief Copy of the last packet passed to `captive_dns_idf_send`.
+ * @param len Receives the packet length in bytes.
+ * @return Packet bytes, or empty before the first send.
+ */
+const uint8_t* last_dns_sent(size_t* len);
+
+/**
+ * @brief Peer IP passed to the last `captive_dns_idf_send` call.
+ * @return IPv4 address in host order, or 0 before the first send.
+ */
+uint32_t last_dns_peer_ip();
+
+/**
+ * @brief Peer port passed to the last `captive_dns_idf_send` call.
+ * @return UDP port, or 0 before the first send.
+ */
+uint16_t last_dns_peer_port();
 
 } // namespace mock_net
 

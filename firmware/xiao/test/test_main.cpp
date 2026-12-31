@@ -125,6 +125,7 @@ void test_protocol_compiles_as_c();
 void test_net_mock_defaults();
 void test_net_mock_web_defaults();
 void test_net_mock_ws_defaults();
+void test_net_mock_dns_defaults();
 void test_captive_dns_a_query_answered();
 void test_captive_dns_rd_copied();
 void test_captive_dns_aaaa_no_answer();
@@ -254,6 +255,7 @@ int main() {
     RUN_TEST(test_net_mock_defaults);
     RUN_TEST(test_net_mock_web_defaults);
     RUN_TEST(test_net_mock_ws_defaults);
+    RUN_TEST(test_net_mock_dns_defaults);
     RUN_TEST(test_captive_dns_a_query_answered);
     RUN_TEST(test_captive_dns_rd_copied);
     RUN_TEST(test_captive_dns_aaaa_no_answer);
