@@ -95,6 +95,14 @@ bool web_server_idf_start(uint16_t port) {
     return true;
 }
 
+// Temporary stub for task 3.2; replace with the real implementation in task 3.3 (design D6).
+bool web_server_idf_send_text(int fd, const char* text, size_t len) {
+    (void)fd;
+    (void)text;
+    (void)len;
+    return true;
+}
+
 #else
 
 bool web_server_idf_start(uint16_t port) {

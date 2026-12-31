@@ -12,7 +12,7 @@
 ## 3. Server
 
 - [x] 3.1 Add `web_server_idf_send_text` per design D4 to `firmware/xiao/include/web_server_idf.h`, and its fake and controls to `firmware/xiao/test/test_mock_net.cpp` and `firmware/xiao/test/test_mock_net.h` and add `test_net_mock_ws_defaults` from design D7 to `firmware/xiao/test/test_net_mock.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
-- [ ] 3.2 Update `firmware/xiao/src/web_server.cpp` per design D5 and add the task 3.2 tests from design D7 to `firmware/xiao/test/test_web_server.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 3.2 Update `firmware/xiao/src/web_server.cpp` per design D5 and add the task 3.2 tests from design D7 to `firmware/xiao/test/test_web_server.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 3.3 Add `CONFIG_HTTPD_WS_SUPPORT=y` to `firmware/xiao/sdkconfig.defaults` and the `/ws` handler, `on_close`, and `web_server_idf_send_text` to `firmware/xiao/src/web_server_idf.cpp` per design D6; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
 
 ## HIL checks (user)

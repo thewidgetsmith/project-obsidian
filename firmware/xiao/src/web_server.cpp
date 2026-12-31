@@ -15,6 +15,7 @@
 #include "hal/hal.h"
 #include "link_mgr.h"
 #include "utils/utils.h"
+#include "web_ctl.h"
 #include "web_server_idf.h"
 #include "web_status.h"
 
@@ -26,6 +27,7 @@ namespace {
 
 web_status_t g_snapshot;     ///< Current status snapshot (guarded by critical section)
 uint32_t g_last_snapshot_ms; ///< Time of the last snapshot publish
+uint32_t g_last_push_ms;     ///< Time of the last status push to the controller
 bool g_started = false;      ///< Server started successfully
 
 /**
@@ -63,9 +65,12 @@ void publish_snapshot() {
 // ─── Public API ───
 
 bool web_server_init() {
+    web_ctl_init();
+
     g_started = false;
     publish_snapshot();
     g_last_snapshot_ms = hal::now_ms();
+    g_last_push_ms = hal::now_ms();
 
     if (!web_server_idf_start(CONFIG_WEB_HTTP_PORT)) {
         utils::log_println("web: http server failed");
@@ -90,6 +95,20 @@ void web_server_poll() {
     if (now - g_last_snapshot_ms >= CONFIG_WEB_SNAPSHOT_MS) {
         publish_snapshot();
         g_last_snapshot_ms = now;
+    }
+
+    web_ctl_poll(now);
+
+    if (now - g_last_push_ms >= CONFIG_WEB_STATUS_PUSH_MS) {
+        g_last_push_ms = now;
+        const int fd = web_ctl_controller_fd();
+        if (fd >= 0) {
+            char buf[CONFIG_WEB_STATUS_BUF_SIZE];
+            const size_t n = web_server_status_json(true, buf, sizeof(buf));
+            if (n > 0) {
+                web_server_idf_send_text(fd, buf, n);
+            }
+        }
     }
 }
 
