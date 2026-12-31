@@ -125,6 +125,16 @@ void test_protocol_compiles_as_c();
 void test_net_mock_defaults();
 void test_net_mock_web_defaults();
 void test_net_mock_ws_defaults();
+void test_captive_dns_a_query_answered();
+void test_captive_dns_rd_copied();
+void test_captive_dns_aaaa_no_answer();
+void test_captive_dns_edns_dropped();
+void test_captive_dns_rejects_short();
+void test_captive_dns_rejects_response();
+void test_captive_dns_rejects_two_questions();
+void test_captive_dns_rejects_pointer();
+void test_captive_dns_rejects_truncated();
+void test_captive_dns_out_buffer_small();
 
 int main() {
     UNITY_BEGIN();
@@ -244,5 +254,15 @@ int main() {
     RUN_TEST(test_net_mock_defaults);
     RUN_TEST(test_net_mock_web_defaults);
     RUN_TEST(test_net_mock_ws_defaults);
+    RUN_TEST(test_captive_dns_a_query_answered);
+    RUN_TEST(test_captive_dns_rd_copied);
+    RUN_TEST(test_captive_dns_aaaa_no_answer);
+    RUN_TEST(test_captive_dns_edns_dropped);
+    RUN_TEST(test_captive_dns_rejects_short);
+    RUN_TEST(test_captive_dns_rejects_response);
+    RUN_TEST(test_captive_dns_rejects_two_questions);
+    RUN_TEST(test_captive_dns_rejects_pointer);
+    RUN_TEST(test_captive_dns_rejects_truncated);
+    RUN_TEST(test_captive_dns_out_buffer_small);
     return UNITY_END();
 }

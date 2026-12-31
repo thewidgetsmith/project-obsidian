@@ -2,7 +2,7 @@
 
 ## 1. DNS responder
 
-- [ ] 1.1 Add the design D1 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/captive_dns.h` and `firmware/xiao/src/captive_dns.cpp` with `captive_dns_build_reply` per design D2, append `+<captive_dns.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_captive_dns.cpp` with the `make_query` helper and the task 1.1 tests from design D8, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 1.1 Add the design D1 constants to `firmware/xiao/include/config.h`, create `firmware/xiao/include/captive_dns.h` and `firmware/xiao/src/captive_dns.cpp` with `captive_dns_build_reply` per design D2, append `+<captive_dns.cpp>` to `build_src_filter` in `firmware/xiao/platformio.ini`, and create `firmware/xiao/test/test_captive_dns.cpp` with the `make_query` helper and the task 1.1 tests from design D8, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 1.2 Create `firmware/xiao/include/captive_dns_idf.h` per design D3, and add its fake and controls to `firmware/xiao/test/test_mock_net.cpp` and `firmware/xiao/test/test_mock_net.h` and add `test_net_mock_dns_defaults` from design D8 to `firmware/xiao/test/test_net_mock.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 1.3 Add `captive_dns_init`, `captive_dns_poll` and `captive_dns_reply_count` per design D4 to `firmware/xiao/include/captive_dns.h` and `firmware/xiao/src/captive_dns.cpp`, and add the task 1.3 tests from design D8 to `firmware/xiao/test/test_captive_dns.cpp`, registered in `firmware/xiao/test/test_main.cpp`; verify `tools/run-checks.sh xiao` passes.
 
