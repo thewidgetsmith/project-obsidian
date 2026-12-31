@@ -1,10 +1,72 @@
 /**
  * @file captive_dns.cpp
- * @brief Captive-portal DNS reply builder (design D2).
+ * @brief Captive-portal DNS reply builder and service (designs D2, D4).
+ *
+ * Compiles on the host against the mock HAL and the network mock: no
+ * ESP-IDF includes. The ESP-IDF calls live behind the `captive_dns_idf_*`
+ * adapter API.
  */
 #include "captive_dns.h"
 
+#include "captive_dns_idf.h"
 #include "config.h"
+#include "hal/hal.h"
+#include "utils/utils.h"
+
+using namespace obsidian;
+
+// ─── Module state ───
+
+namespace {
+
+bool g_started = false;               ///< Service started successfully
+uint32_t g_replies = 0;               ///< Replies sent since init
+uint8_t g_query[CONFIG_DNS_BUF_SIZE]; ///< Query receive buffer
+uint8_t g_reply[CONFIG_DNS_BUF_SIZE]; ///< Reply send buffer
+
+} // namespace
+
+// ─── Service ───
+
+bool captive_dns_init() {
+    g_started = false;
+    g_replies = 0;
+
+    if (!captive_dns_idf_start(CONFIG_CAPTIVE_PORTAL_URI)) {
+        utils::log_println("dns: captive portal failed");
+        return false;
+    }
+
+    utils::log_print("dns: captive portal on ");
+    utils::log_println(CONFIG_WIFI_AP_IP_STR);
+
+    g_started = true;
+    return true;
+}
+
+void captive_dns_poll() {
+    if (!g_started) {
+        return;
+    }
+
+    for (int i = 0; i < CONFIG_DNS_MAX_PER_POLL; i++) {
+        uint32_t peer_ip = 0;
+        uint16_t peer_port = 0;
+        const size_t n = captive_dns_idf_recv(g_query, sizeof(g_query), &peer_ip, &peer_port);
+        if (n == 0) {
+            break;
+        }
+        const size_t r =
+            captive_dns_build_reply(g_query, n, CONFIG_WIFI_AP_IP_U32, g_reply, sizeof(g_reply));
+        if (r > 0 && captive_dns_idf_send(g_reply, r, peer_ip, peer_port)) {
+            g_replies++;
+        }
+    }
+}
+
+uint32_t captive_dns_reply_count() {
+    return g_replies;
+}
 
 // ─── Reply builder ───
 

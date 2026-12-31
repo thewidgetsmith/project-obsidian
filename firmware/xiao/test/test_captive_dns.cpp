@@ -1,13 +1,21 @@
 /**
  * @file test_captive_dns.cpp
- * @brief Tests for the captive-portal DNS reply builder (design D2, task 1.1).
+ * @brief Tests for the captive-portal DNS reply builder and service
+ *        (designs D2 and D4, tasks 1.1 and 1.3).
+ *
+ * The service tests run against the mock HAL and the network mock.
  */
 #include <string.h>
 
 #include "captive_dns.h"
 #include "config.h"
+#include "hal/hal.h"
+#include "test_mock_hal.h"
+#include "test_mock_net.h"
 
 #include "unity.h"
+
+using namespace obsidian;
 
 // ─── Helpers ───
 
@@ -160,4 +168,94 @@ void test_captive_dns_out_buffer_small() {
     uint8_t out[62];
     size_t qlen = make_query(0x1234, 0x01, "connectivitycheck.gstatic.com", 1, q);
     TEST_ASSERT_EQUAL_UINT(0, captive_dns_build_reply(q, qlen, 0xC0A80401u, out, sizeof(out)));
+}
+
+// ─── Service tests (task 1.3) ───
+
+void test_captive_dns_init_starts() {
+    hal::mock::log_clear();
+    TEST_ASSERT_TRUE(captive_dns_init());
+
+    TEST_ASSERT_EQUAL_UINT(1, static_cast<int>(mock_net::dns_start_calls()));
+    TEST_ASSERT_EQUAL_STRING("http://192.168.4.1/", mock_net::last_portal_uri());
+
+    static const char expected[] = "dns: captive portal on 192.168.4.1\n";
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, hal::mock::log_data(), strlen(expected));
+    TEST_ASSERT_EQUAL_UINT(static_cast<int>(strlen(expected)),
+                           static_cast<int>(hal::mock::log_len()));
+}
+
+void test_captive_dns_init_fail() {
+    mock_net::set_dns_start_ok(false);
+    hal::mock::log_clear();
+
+    TEST_ASSERT_FALSE(captive_dns_init());
+
+    static const char expected[] = "dns: captive portal failed\n";
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, hal::mock::log_data(), strlen(expected));
+    TEST_ASSERT_EQUAL_UINT(static_cast<int>(strlen(expected)),
+                           static_cast<int>(hal::mock::log_len()));
+}
+
+void test_captive_dns_poll_replies_to_sender() {
+    TEST_ASSERT_TRUE(captive_dns_init());
+
+    uint8_t q[64];
+    size_t qlen = make_query(0x1234, 0x01, "connectivitycheck.gstatic.com", 1, q);
+    TEST_ASSERT_TRUE(mock_net::inject_dns_packet(q, qlen, 0xC0A80402u, 5353));
+
+    captive_dns_poll();
+
+    TEST_ASSERT_EQUAL_UINT(1, static_cast<int>(mock_net::dns_send_calls()));
+    TEST_ASSERT_EQUAL_UINT32(0xC0A80402u, mock_net::last_dns_peer_ip());
+    TEST_ASSERT_EQUAL_UINT(5353, static_cast<int>(mock_net::last_dns_peer_port()));
+
+    uint8_t expected[63];
+    size_t elen = captive_dns_build_reply(q, qlen, 0xC0A80401u, expected, sizeof(expected));
+    TEST_ASSERT_EQUAL_UINT(63, static_cast<int>(elen));
+    size_t sent_len = 0;
+    const uint8_t* sent = mock_net::last_dns_sent(&sent_len);
+    TEST_ASSERT_EQUAL_UINT(static_cast<int>(elen), static_cast<int>(sent_len));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, sent, sent_len);
+    TEST_ASSERT_EQUAL_UINT32(1u, captive_dns_reply_count());
+}
+
+void test_captive_dns_poll_drops_bad() {
+    TEST_ASSERT_TRUE(captive_dns_init());
+
+    const uint8_t bad[5] = {0x12, 0x34, 0x01, 0x00, 0x00};
+    TEST_ASSERT_TRUE(mock_net::inject_dns_packet(bad, sizeof(bad), 0xC0A80402u, 5353));
+
+    captive_dns_poll();
+
+    TEST_ASSERT_EQUAL_UINT(0, static_cast<int>(mock_net::dns_send_calls()));
+}
+
+void test_captive_dns_poll_four_per_poll() {
+    TEST_ASSERT_TRUE(captive_dns_init());
+
+    uint8_t q[64];
+    size_t qlen = make_query(0x1234, 0x01, "connectivitycheck.gstatic.com", 1, q);
+    for (int i = 0; i < 6; i++) {
+        TEST_ASSERT_TRUE(mock_net::inject_dns_packet(q, qlen, 0xC0A80402u, 5353));
+    }
+
+    captive_dns_poll();
+    TEST_ASSERT_EQUAL_UINT(4, static_cast<int>(mock_net::dns_send_calls()));
+
+    captive_dns_poll();
+    TEST_ASSERT_EQUAL_UINT(6, static_cast<int>(mock_net::dns_send_calls()));
+}
+
+void test_captive_dns_poll_before_init_idle() {
+    mock_net::set_dns_start_ok(false);
+    TEST_ASSERT_FALSE(captive_dns_init());
+
+    uint8_t q[64];
+    size_t qlen = make_query(0x1234, 0x01, "connectivitycheck.gstatic.com", 1, q);
+    TEST_ASSERT_TRUE(mock_net::inject_dns_packet(q, qlen, 0xC0A80402u, 5353));
+
+    captive_dns_poll();
+
+    TEST_ASSERT_EQUAL_UINT(0, static_cast<int>(mock_net::dns_send_calls()));
 }
