@@ -96,6 +96,7 @@ size_t captive_dns_build_reply(const uint8_t* query, size_t qlen, uint32_t ip, u
         uint8_t n = query[off];
         if (n == 0) {
             off++;
+            name_len++; // count the final zero with the length bytes and labels
             break;
         }
         if ((n & 0xC0) != 0 || n > 63) {

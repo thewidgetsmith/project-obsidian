@@ -170,6 +170,75 @@ void test_captive_dns_out_buffer_small() {
     TEST_ASSERT_EQUAL_UINT(0, captive_dns_build_reply(q, qlen, 0xC0A80401u, out, sizeof(out)));
 }
 
+void test_captive_dns_rejects_long_name() {
+    // Three 63-char labels plus one 62-char label: 255 label/length bytes,
+    // 256 bytes with the final zero. The name must be rejected.
+    uint8_t q[12 + 255 + 1 + 4];
+    uint8_t out[CONFIG_DNS_BUF_SIZE];
+    q[0] = 0x12;
+    q[1] = 0x34;
+    q[2] = 0x01;
+    q[3] = 0x00;
+    q[4] = 0x00;
+    q[5] = 0x01; // QDCOUNT 1
+    q[6] = 0x00;
+    q[7] = 0x00;
+    q[8] = 0x00;
+    q[9] = 0x00;
+    q[10] = 0x00;
+    q[11] = 0x00;
+    size_t off = 12;
+    for (int i = 0; i < 3; i++) {
+        q[off++] = 63;
+        memset(&q[off], 'a', 63);
+        off += 63;
+    }
+    q[off++] = 62;
+    memset(&q[off], 'b', 62);
+    off += 62;
+    q[off++] = 0x00; // end of name: total name size 256 bytes
+    q[off++] = 0x00; // QTYPE A
+    q[off++] = 0x01;
+    q[off++] = 0x00; // QCLASS IN
+    q[off++] = 0x01;
+    TEST_ASSERT_EQUAL_UINT(272, off);
+
+    TEST_ASSERT_EQUAL_UINT(0, captive_dns_build_reply(q, off, 0xC0A80401u, out, sizeof(out)));
+
+    // A 255-byte total name (three 63-char labels plus one 61-char label)
+    // still gets a reply.
+    uint8_t q2[12 + 254 + 1 + 4];
+    q2[0] = 0x12;
+    q2[1] = 0x34;
+    q2[2] = 0x01;
+    q2[3] = 0x00;
+    q2[4] = 0x00;
+    q2[5] = 0x01; // QDCOUNT 1
+    q2[6] = 0x00;
+    q2[7] = 0x00;
+    q2[8] = 0x00;
+    q2[9] = 0x00;
+    q2[10] = 0x00;
+    q2[11] = 0x00;
+    size_t off2 = 12;
+    for (int i = 0; i < 3; i++) {
+        q2[off2++] = 63;
+        memset(&q2[off2], 'a', 63);
+        off2 += 63;
+    }
+    q2[off2++] = 61;
+    memset(&q2[off2], 'b', 61);
+    off2 += 61;
+    q2[off2++] = 0x00; // end of name: total name size 255 bytes
+    q2[off2++] = 0x00; // QTYPE A
+    q2[off2++] = 0x01;
+    q2[off2++] = 0x00; // QCLASS IN
+    q2[off2++] = 0x01;
+    TEST_ASSERT_EQUAL_UINT(271, off2);
+
+    TEST_ASSERT_EQUAL_UINT(287, captive_dns_build_reply(q2, off2, 0xC0A80401u, out, sizeof(out)));
+}
+
 // ─── Service tests (task 1.3) ───
 
 void test_captive_dns_init_starts() {

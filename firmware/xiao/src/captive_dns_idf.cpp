@@ -31,6 +31,7 @@ bool captive_dns_idf_start(const char* portal_uri) {
     esp_netif_dhcps_stop(ap);
     if (esp_netif_dhcps_option(ap, ESP_NETIF_OP_SET, ESP_NETIF_CAPTIVEPORTAL_URI, (void*)portal_uri,
                                strlen(portal_uri)) != ESP_OK) {
+        esp_netif_dhcps_start(ap); // leave the AP with DHCP even if the option failed
         return false;
     }
     esp_netif_dhcps_start(ap);

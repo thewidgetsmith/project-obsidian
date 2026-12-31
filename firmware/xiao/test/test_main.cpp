@@ -136,6 +136,7 @@ void test_captive_dns_rejects_two_questions();
 void test_captive_dns_rejects_pointer();
 void test_captive_dns_rejects_truncated();
 void test_captive_dns_out_buffer_small();
+void test_captive_dns_rejects_long_name();
 void test_captive_dns_init_starts();
 void test_captive_dns_init_fail();
 void test_captive_dns_poll_replies_to_sender();
@@ -272,6 +273,7 @@ int main() {
     RUN_TEST(test_captive_dns_rejects_pointer);
     RUN_TEST(test_captive_dns_rejects_truncated);
     RUN_TEST(test_captive_dns_out_buffer_small);
+    RUN_TEST(test_captive_dns_rejects_long_name);
     RUN_TEST(test_captive_dns_init_starts);
     RUN_TEST(test_captive_dns_init_fail);
     RUN_TEST(test_captive_dns_poll_replies_to_sender);
