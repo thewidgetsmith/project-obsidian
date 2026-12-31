@@ -6,6 +6,34 @@ All notable changes to Project Obsidian are documented here.
 
 ### Added
 
+- WebSocket control channel (`add-web-control`): adds a WebSocket on the
+  XIAO's HTTP server at `/ws`
+  (`firmware/xiao/include/web_server_idf.h`,
+  `firmware/xiao/src/web_server_idf.cpp`), enabled by
+  `CONFIG_HTTPD_WS_SUPPORT=y` in `firmware/xiao/sdkconfig.defaults`. One-line
+  text commands per frame — `D <thrust> <strafe> <yaw> <gimbal>` with values
+  in ±1000, `S` to stop — are parsed by a verb table in the new `web_cmd`
+  module (`firmware/xiao/include/web_cmd.h`, `firmware/xiao/src/web_cmd.cpp`);
+  unknown verbs are ignored and counted, never errors. One controlling client
+  at a time: the first WebSocket to connect holds the controller slot, any
+  other is closed with code 4001 `controller busy` (new `web_ctl` module,
+  `firmware/xiao/include/web_ctl.h`, `firmware/xiao/src/web_ctl.cpp`).
+  Control-loss stop: `STOP` is sent to the ATmega after
+  `CONFIG_WEB_CONTROL_TIMEOUT_MS` (300 ms) without a valid command or when the
+  controller's socket closes; drive commands while the link is down set a zero
+  drive. `web_server_poll()` runs the control logic and pushes the status JSON
+  with `"ctl":true` to the controller every `CONFIG_WEB_STATUS_PUSH_MS`
+  (500 ms). New config constants `CONFIG_WEB_CMD_MAX_LEN` /
+  `CONFIG_WEB_CMD_VERB_MAX` / `CONFIG_WEB_CMD_MAX_ARGS` / `CONFIG_WEB_WS_RX_MAX`
+  / `CONFIG_WEB_CONTROL_TIMEOUT_MS` / `CONFIG_WEB_STATUS_PUSH_MS` /
+  `CONFIG_WEB_WS_CLOSE_BUSY` in `firmware/xiao/include/config.h`. Part 3 of 5
+  of the XIAO Wi-Fi web server (roadmap 004); driving from a laptop with
+  `websocat ws://192.168.4.1/ws` on the AP is hardware-in-the-loop checked.
+
+- 23 new Unity host unit tests (`firmware/xiao/test/test_web_cmd.cpp`,
+  `firmware/xiao/test/test_web_ctl.cpp`, plus the network-mock and web-server
+  push tests).
+
 - XIAO web server (`add-web-server`): adds an HTTP server on port 80
   (`firmware/xiao/include/web_server.h`, `firmware/xiao/src/web_server.cpp`)
   with two routes — `GET /` serves the embedded status page
