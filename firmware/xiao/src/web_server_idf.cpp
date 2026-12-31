@@ -62,6 +62,19 @@ esp_err_t status_get_handler(httpd_req_t* req) {
     return ESP_OK;
 }
 
+static esp_err_t redirect_404(httpd_req_t* req, httpd_err_code_t) {
+    if (httpd_resp_set_status(req, "303 See Other") != ESP_OK) {
+        return ESP_FAIL;
+    }
+    if (httpd_resp_set_hdr(req, "Location", CONFIG_CAPTIVE_PORTAL_URI) != ESP_OK) {
+        return ESP_FAIL;
+    }
+    if (httpd_resp_send(req, "Redirect to the rover", HTTPD_RESP_USE_STRLEN) != ESP_OK) {
+        return ESP_FAIL;
+    }
+    return ESP_OK;
+}
+
 const httpd_uri_t k_root_uri = {
     .uri = "/",
     .method = HTTP_GET,
@@ -209,6 +222,11 @@ bool web_server_idf_start(uint16_t port) {
     ws.is_websocket = true;
     ws.ws_post_handshake_cb = ws_post_handshake_cb;
     if (httpd_register_uri_handler(s_server, &ws) != ESP_OK) {
+        httpd_stop(s_server);
+        s_server = nullptr;
+        return false;
+    }
+    if (httpd_register_err_handler(s_server, HTTPD_404_NOT_FOUND, redirect_404) != ESP_OK) {
         httpd_stop(s_server);
         s_server = nullptr;
         return false;
