@@ -9,7 +9,10 @@
 
 #include "web_ctl.h"
 
+#include "config.h"
 #include "hal/hal.h"
+#include "link_mgr.h"
+#include "utils/utils.h"
 #include "web_cmd.h"
 
 using namespace obsidian;
@@ -28,6 +31,30 @@ bool g_evt_disconnected = false; ///< The slot's client closed
 uint8_t g_evt_refused = 0;       ///< Refused opens since the last poll (saturates at 255)
 uint16_t g_unknown = 0;          ///< Unknown-verb frames (saturates at 0xFFFF)
 uint16_t g_bad = 0;              ///< Malformed frames (saturates at 0xFFFF)
+
+/**
+ * @brief Apply one parsed command to the link manager.
+ * @param cmd The command to apply.
+ */
+void apply_command(const web_cmd_t& cmd) {
+    switch (cmd.id) {
+        case WEB_CMD_DRIVE:
+            if (link_mgr_is_up()) {
+                link_mgr_set_drive(
+                    static_cast<int16_t>(cmd.args[0]), static_cast<int16_t>(cmd.args[1]),
+                    static_cast<int16_t>(cmd.args[2]), static_cast<int16_t>(cmd.args[3]));
+            } else {
+                link_mgr_set_drive(0, 0, 0, 0);
+            }
+            break;
+        case WEB_CMD_STOP:
+            link_mgr_send_stop();
+            break;
+        case WEB_CMD_COUNT:
+        default:
+            break;
+    }
+}
 
 } // namespace
 
@@ -132,6 +159,44 @@ uint16_t web_ctl_bad_count() {
 }
 
 void web_ctl_poll(uint32_t now_ms) {
-    // TODO(add-web-control 2.2)
-    (void)now_ms;
+    // ─── Step 1: critical section ───
+    hal::critical_enter();
+    const bool disconnected = g_evt_disconnected;
+    const bool connected = g_evt_connected;
+    const uint8_t refused = g_evt_refused;
+    const bool have_cmd = g_have_cmd;
+    const web_cmd_t cmd = g_cmd;
+
+    g_evt_disconnected = false;
+    g_evt_connected = false;
+    g_evt_refused = 0;
+    g_have_cmd = false;
+    g_cmd = web_cmd_t{};
+
+    bool timeout = false;
+    if (g_fd >= 0 && !g_timed_out &&
+        static_cast<int32_t>(now_ms - g_last_cmd_ms) >= CONFIG_WEB_CONTROL_TIMEOUT_MS) {
+        g_timed_out = true;
+        timeout = true;
+    }
+    hal::critical_exit();
+
+    // ─── Step 2: act on events ───
+    if (disconnected) {
+        utils::log_println("web: controller disconnected");
+        link_mgr_send_stop();
+    }
+    if (connected) {
+        utils::log_println("web: controller connected");
+    }
+    for (uint8_t i = 0; i < refused; i++) {
+        utils::log_println("web: client refused");
+    }
+    if (timeout) {
+        utils::log_println("web: control timeout");
+        link_mgr_send_stop();
+    }
+    if (have_cmd) {
+        apply_command(cmd);
+    }
 }

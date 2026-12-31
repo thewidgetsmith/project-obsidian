@@ -27,8 +27,7 @@ using namespace obsidian;
  * @param last_drive Destination for the last DRIVE payload, or NULL.
  * @return Number of frames whose CMD is `cmd`.
  */
-// NOLINTNEXTLINE(readability-avoid-unneeded-internal-declaration)
-__attribute__((unused)) static uint16_t take_tx_frames(uint8_t cmd, protocol_drive_t* last_drive) {
+static uint16_t take_tx_frames(uint8_t cmd, protocol_drive_t* last_drive) {
     protocol_parser_t parser;
     protocol_parser_init(&parser);
 
@@ -57,7 +56,7 @@ __attribute__((unused)) static uint16_t take_tx_frames(uint8_t cmd, protocol_dri
  * @brief Inject a TELEMETRY frame and poll the link manager so the link comes
  *        up.
  */
-__attribute__((unused)) static void bring_link_up() {
+static void bring_link_up() {
     protocol_telemetry_t t = {11800, 1500, 0x00};
     uint8_t payload[PROTOCOL_LEN_TELEMETRY];
     protocol_encode_telemetry(&t, payload);
@@ -142,4 +141,138 @@ void test_web_ctl_callbacks_use_critical_section() {
 
     TEST_ASSERT_TRUE(hal::mock::critical_enter_count() >= before + 2);
     TEST_ASSERT_EQUAL_UINT16(0, hal::mock::critical_depth());
+}
+
+// ─── Task 2.2 tests ───
+
+void test_web_ctl_drive_forwarded() {
+    link_mgr_init();
+    web_ctl_init();
+
+    bring_link_up();
+    take_tx_frames(PROTOCOL_CMD_DRIVE, nullptr);
+
+    web_ctl_on_open(5, 0);
+    web_ctl_on_frame(5, "D 300 0 -100 0", strlen("D 300 0 -100 0"), 5);
+    web_ctl_poll(10);
+    hal::mock::set_now_ms(10);
+    link_mgr_poll();
+
+    protocol_drive_t drive = {0, 0, 0, 0};
+    TEST_ASSERT_EQUAL_UINT16(1, take_tx_frames(PROTOCOL_CMD_DRIVE, &drive));
+    TEST_ASSERT_EQUAL_INT16(300, drive.thrust);
+    TEST_ASSERT_EQUAL_INT16(0, drive.strafe);
+    TEST_ASSERT_EQUAL_INT16(-100, drive.yaw);
+    TEST_ASSERT_EQUAL_INT16(0, drive.gimbal);
+}
+
+void test_web_ctl_drive_zero_when_link_down() {
+    link_mgr_init();
+    web_ctl_init();
+
+    link_mgr_set_drive(100, 0, 0, 0);
+    web_ctl_on_open(5, 0);
+    web_ctl_on_frame(5, "D 300 0 0 0", strlen("D 300 0 0 0"), 0);
+    web_ctl_poll(0);
+    hal::mock::set_now_ms(0);
+    link_mgr_poll();
+
+    protocol_drive_t drive = {100, 0, 0, 0};
+    TEST_ASSERT_EQUAL_UINT16(1, take_tx_frames(PROTOCOL_CMD_DRIVE, &drive));
+    TEST_ASSERT_EQUAL_INT16(0, drive.thrust);
+    TEST_ASSERT_EQUAL_INT16(0, drive.strafe);
+    TEST_ASSERT_EQUAL_INT16(0, drive.yaw);
+    TEST_ASSERT_EQUAL_INT16(0, drive.gimbal);
+}
+
+void test_web_ctl_stop_command() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    web_ctl_on_frame(5, "S", strlen("S"), 0);
+    web_ctl_poll(0);
+
+    TEST_ASSERT_EQUAL_UINT16(1, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+}
+
+void test_web_ctl_timeout_stops_once() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    web_ctl_on_frame(5, "D 0 0 0 0", strlen("D 0 0 0 0"), 0);
+    web_ctl_poll(0);
+    hal::mock::uart_tx_clear();
+
+    web_ctl_poll(299);
+    TEST_ASSERT_EQUAL_UINT16(0, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+
+    web_ctl_poll(300);
+    TEST_ASSERT_EQUAL_UINT16(1, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+    const char* log = reinterpret_cast<const char*>(hal::mock::log_data());
+    TEST_ASSERT_NOT_NULL(strstr(log, "web: control timeout\n"));
+
+    web_ctl_poll(400);
+    TEST_ASSERT_EQUAL_UINT16(0, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+}
+
+void test_web_ctl_commands_keep_alive() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    for (uint32_t t = 0; t <= 1000; t += 10) {
+        if (t % 50 == 0) {
+            web_ctl_on_frame(5, "D 0 0 0 0", strlen("D 0 0 0 0"), t);
+        }
+        web_ctl_poll(t);
+    }
+
+    TEST_ASSERT_EQUAL_UINT16(0, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+}
+
+void test_web_ctl_close_stops() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    web_ctl_poll(0);
+    hal::mock::uart_tx_clear();
+    hal::mock::log_clear();
+
+    web_ctl_on_close(5);
+    web_ctl_poll(10);
+
+    TEST_ASSERT_EQUAL_UINT16(1, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+    const size_t len = hal::mock::log_len();
+    TEST_ASSERT_EQUAL_UINT(len, strlen("web: controller disconnected\n"));
+    TEST_ASSERT_EQUAL_MEMORY("web: controller disconnected\n", hal::mock::log_data(), len);
+}
+
+void test_web_ctl_logs_events() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    web_ctl_on_open(6, 0);
+    web_ctl_poll(0);
+
+    const size_t len = hal::mock::log_len();
+    TEST_ASSERT_EQUAL_UINT(len, strlen("web: controller connected\nweb: client refused\n"));
+    TEST_ASSERT_EQUAL_MEMORY("web: controller connected\nweb: client refused\n",
+                             hal::mock::log_data(), len);
+}
+
+void test_web_ctl_late_frame_no_timeout() {
+    link_mgr_init();
+    web_ctl_init();
+
+    web_ctl_on_open(5, 0);
+    web_ctl_on_frame(5, "D 0 0 0 0", strlen("D 0 0 0 0"), 105);
+    web_ctl_poll(100);
+
+    TEST_ASSERT_EQUAL_UINT16(0, take_tx_frames(PROTOCOL_CMD_STOP, nullptr));
+    const char* log = reinterpret_cast<const char*>(hal::mock::log_data());
+    TEST_ASSERT_NULL(strstr(log, "web: control timeout"));
 }
