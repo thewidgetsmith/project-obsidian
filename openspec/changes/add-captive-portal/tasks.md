@@ -8,7 +8,7 @@
 
 ## 2. Wiring
 
-- [ ] 2.1 Wire `captive_dns_init()`/`captive_dns_poll()` into `firmware/xiao/src/app.cpp` per design D7 and update `test_app_init_logs_in_order` in `firmware/xiao/test/test_app.cpp`; verify `tools/run-checks.sh xiao` passes.
+- [x] 2.1 Wire `captive_dns_init()`/`captive_dns_poll()` into `firmware/xiao/src/app.cpp` per design D7 and update `test_app_init_logs_in_order` in `firmware/xiao/test/test_app.cpp`; verify `tools/run-checks.sh xiao` passes.
 - [ ] 2.2 Create `firmware/xiao/src/captive_dns_idf.cpp` per design D5, add the `redirect_404` handler to `firmware/xiao/src/web_server_idf.cpp` per design D6, and add `CONFIG_LWIP_MAX_SOCKETS=16` to `firmware/xiao/sdkconfig.defaults` per design D1; verify `tools/run-checks.sh xiao --all-files` prints `VERIFY PASS`.
 
 ## HIL checks (user)
